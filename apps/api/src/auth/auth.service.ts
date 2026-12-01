@@ -30,6 +30,7 @@ type RegisterInput = {
   termsAccepted: boolean;
   privacyAccepted: boolean;
   guidelinesAccepted: boolean;
+  referralCode?: string;
 };
 
 @Injectable()
@@ -96,11 +97,17 @@ export class AuthService {
     const now = new Date();
     const passwordHash = await this.passwords.hash(input.password);
 
+    const referralCode = input.referralCode?.trim().toLowerCase() || undefined;
+
     const user = await this.prisma.$transaction(async (tx) => {
+      const existingCount = await tx.user.count();
+      const isFoundingMember = existingCount < 1000;
+
       const created = await tx.user.create({
         data: {
           email,
           status: 'PENDING_VERIFICATION',
+          isFoundingMember,
           ageAttestedAt: now,
           termsVersion: LEGAL_DOC_VERSION,
           privacyVersion: LEGAL_DOC_VERSION,
@@ -122,6 +129,22 @@ export class AuthService {
           },
         },
       });
+
+      if (referralCode && referralCode !== username) {
+        const referrer = await tx.profile.findUnique({
+          where: { username: referralCode },
+          select: { userId: true },
+        });
+        if (referrer) {
+          await tx.referralAttribution.create({
+            data: {
+              referrerUserId: referrer.userId,
+              refereeUserId: created.id,
+              referralCode,
+            },
+          });
+        }
+      }
 
       const rawToken = await this.emailTokens.create(created.id, 'VERIFY_EMAIL', tx);
       await this.outbox.emitEmailVerification(created.id, email, rawToken, tx);
@@ -278,6 +301,71 @@ export class AuthService {
     return { ok: true };
   }
 
+  async changePassword(userId: string, currentPassword: string, newPassword: string, req: Request) {
+    if (!isValidPassword(newPassword)) {
+      throw new BadRequestException({
+        code: 'WEAK_PASSWORD',
+        message: 'Password must be at least 8 characters with a number and symbol.',
+      });
+    }
+    if (currentPassword === newPassword) {
+      throw new BadRequestException({
+        code: 'SAME_PASSWORD',
+        message: 'New password must be different from your current password.',
+      });
+    }
+
+    const credential = await this.prisma.credential.findUnique({ where: { userId } });
+    if (!credential) {
+      throw new BadRequestException({
+        code: 'NO_PASSWORD',
+        message: 'This account does not use a password. Sign in with your linked provider.',
+      });
+    }
+
+    const valid = await this.passwords.verify(credential.passwordHash, currentPassword);
+    if (!valid) {
+      throw new UnauthorizedException({
+        code: 'INVALID_CREDENTIALS',
+        message: 'Current password is incorrect.',
+      });
+    }
+
+    const passwordHash = await this.passwords.hash(newPassword);
+    const now = new Date();
+    await this.prisma.credential.update({
+      where: { userId },
+      data: { passwordHash, passwordChangedAt: now, failedAttempts: 0, lockedUntil: null },
+    });
+
+    const currentSessionId = this.sessions.getCurrentSessionId(req);
+    if (currentSessionId) {
+      await this.sessions.revokeOtherSessions(userId, currentSessionId, 'password_changed');
+    } else {
+      await this.sessions.revokeAllSessions(userId, 'password_changed');
+    }
+
+    return { ok: true };
+  }
+
+  async checkUsernameAvailable(username: string, excludeUserId?: string) {
+    const normalized = normalizeUsername(username);
+    if (!normalized) {
+      return { available: false, reason: 'REQUIRED' as const };
+    }
+    if (!isValidUsername(normalized)) {
+      return { available: false, reason: 'INVALID' as const };
+    }
+    const existing = await this.prisma.profile.findFirst({
+      where: {
+        username: normalized,
+        ...(excludeUserId ? { NOT: { userId: excludeUserId } } : {}),
+      },
+      select: { userId: true },
+    });
+    return { available: !existing, reason: existing ? ('TAKEN' as const) : ('OK' as const) };
+  }
+
   async logout(req: Request, res: Response) {
     const sessionId = this.sessions.getCurrentSessionId(req);
     if (sessionId) await this.sessions.revokeSession(sessionId, 'logout');
@@ -290,6 +378,15 @@ export class AuthService {
     if (!user) throw new UnauthorizedException();
     await this.sessions.revokeAllSessions(user.id, 'logout_all');
     this.sessions.clearCookies(res);
+    return { ok: true };
+  }
+
+  async logoutOthers(req: Request) {
+    const user = await this.sessions.resolveUserFromRequest(req);
+    if (!user) throw new UnauthorizedException();
+    const currentSessionId = this.sessions.getCurrentSessionId(req);
+    if (!currentSessionId) throw new UnauthorizedException();
+    await this.sessions.revokeOtherSessions(user.id, currentSessionId, 'logout_others');
     return { ok: true };
   }
 

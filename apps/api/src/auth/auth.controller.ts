@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { AuthGuard } from './auth.guard';
 import { AuthService } from './auth.service';
@@ -25,6 +25,7 @@ export class AuthController {
       termsAccepted: boolean;
       privacyAccepted: boolean;
       guidelinesAccepted: boolean;
+      referralCode?: string;
     },
   ) {
     return this.auth.register(body);
@@ -68,6 +69,30 @@ export class AuthController {
   @Post('password/reset')
   resetPassword(@Body() body: { token: string; password: string }) {
     return this.auth.resetPassword(body.token, body.password);
+  }
+
+  @Post('password/change')
+  @UseGuards(AuthGuard)
+  changePassword(
+    @Req() req: Request & { user: { id: string } },
+    @Body() body: { currentPassword: string; newPassword: string },
+  ) {
+    return this.auth.changePassword(req.user.id, body.currentPassword, body.newPassword, req);
+  }
+
+  @Get('username-available')
+  async usernameAvailable(
+    @Query('username') username: string,
+    @Req() req: Request,
+  ) {
+    const user = await this.sessions.resolveUserFromRequest(req).catch(() => null);
+    return this.auth.checkUsernameAvailable(username ?? '', user?.id);
+  }
+
+  @Post('logout-others')
+  @UseGuards(AuthGuard)
+  logoutOthers(@Req() req: Request) {
+    return this.auth.logoutOthers(req);
   }
 
   @Post('dev-session')

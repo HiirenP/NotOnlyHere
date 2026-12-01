@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import type { FeedMode } from '@notonlyhere/contracts';
 import { MediaService } from '../media/media.service';
+import { BookmarksService } from './bookmarks.service';
 import { PostsService } from './posts.service';
 import { FeedPolicyService } from './feed-policy.service';
 import { decodeCursor, encodeCursor, FEED_DEFAULT_LIMIT } from './feed.constants';
@@ -13,6 +14,7 @@ export class FeedService {
     private readonly policy: FeedPolicyService,
     private readonly posts: PostsService,
     private readonly media: MediaService,
+    private readonly bookmarks: BookmarksService,
   ) {}
 
   async listFeed(
@@ -80,10 +82,17 @@ export class FeedService {
     const page = sorted.slice(0, limit);
     const hasMore = sorted.length > limit;
     const last = page[page.length - 1];
+    const bookmarked = await this.bookmarks.bookmarkedSet(
+      viewerId,
+      page.map((post) => post.id),
+    );
 
     return {
       mode,
-      items: page.map((post) => this.posts.serialize(post, viewerId, context)),
+      items: page.map((post) => ({
+        ...this.posts.serialize(post, viewerId, context),
+        bookmarked: bookmarked.has(post.id),
+      })),
       nextCursor: hasMore && last ? encodeCursor(last.createdAt, last.id) : null,
     };
   }
@@ -139,10 +148,17 @@ export class FeedService {
     );
     const page = eligible.slice(0, limit);
     const last = page[page.length - 1];
+    const bookmarked = await this.bookmarks.bookmarkedSet(
+      viewerId,
+      page.map((post) => post.id),
+    );
 
     return {
       circleId,
-      items: page.map((post) => this.posts.serialize(post, viewerId, context)),
+      items: page.map((post) => ({
+        ...this.posts.serialize(post, viewerId, context),
+        bookmarked: bookmarked.has(post.id),
+      })),
       nextCursor: eligible.length > limit && last ? encodeCursor(last.createdAt, last.id) : null,
     };
   }

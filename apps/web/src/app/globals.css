@@ -10,7 +10,7 @@
   }
 
   .page-enter {
-    animation: fadeUp 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: fadeUp 120ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
 
   .scrollbar-hide {

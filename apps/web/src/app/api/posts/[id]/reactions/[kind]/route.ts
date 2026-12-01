@@ -14,9 +14,9 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
 }
 
 export async function DELETE(_request: Request, context: { params: Promise<{ id: string; kind: string }> }) {
-  const { id } = await context.params;
+  const { id, kind } = await context.params;
   const cookieStore = await cookies();
-  const response = await proxyToApi(`/api/v1/posts/${id}/reactions/SUPPORT`, {
+  const response = await proxyToApi(`/api/v1/posts/${id}/reactions/${encodeURIComponent(kind)}`, {
     method: 'DELETE',
     cookieHeader: cookieStore.toString(),
   });

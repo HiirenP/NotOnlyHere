@@ -257,11 +257,15 @@ export class MigrationImportService {
         return byEmail;
       }
 
+      const existingCount = await tx.user.count();
+      const isFoundingMember = existingCount < 1000;
+
       return tx.user.create({
         data: {
           id: userId,
           email,
           status: row.status ?? 'ACTIVE',
+          isFoundingMember,
           emailVerifiedAt: now,
           activatedAt: now,
           ageAttestedAt: now,

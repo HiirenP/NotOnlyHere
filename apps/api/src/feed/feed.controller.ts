@@ -14,6 +14,7 @@ import {
 import type { FeedMode, PostVisibility, ReactionKind } from '@notonlyhere/contracts';
 import type { Request } from 'express';
 import { AuthGuard } from '../auth/auth.guard';
+import { BookmarksService } from './bookmarks.service';
 import { CommentsService, ReactionsService } from './comments.service';
 import { FeedService } from './feed.service';
 import { LinkPreviewService } from './link-preview.service';
@@ -49,6 +50,21 @@ export class FeedController {
   }
 }
 
+@Controller('bookmarks')
+@UseGuards(AuthGuard)
+export class BookmarksController {
+  constructor(private readonly bookmarks: BookmarksService) {}
+
+  @Get()
+  list(
+    @Req() req: Request & { user: { id: string } },
+    @Query('cursor') cursor?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.bookmarks.list(req.user.id, { cursor, limit: limit ? Number(limit) : undefined });
+  }
+}
+
 @Controller('posts')
 @UseGuards(AuthGuard)
 export class PostsController {
@@ -56,6 +72,7 @@ export class PostsController {
     private readonly posts: PostsService,
     private readonly comments: CommentsService,
     private readonly reactions: ReactionsService,
+    private readonly bookmarks: BookmarksService,
   ) {}
 
   @Post()
@@ -120,6 +137,16 @@ export class PostsController {
   @Delete(':id/reactions/:kind')
   removeReaction(@Req() req: Request & { user: { id: string } }, @Param('id') id: string) {
     return this.reactions.removePostReaction(id, req.user.id);
+  }
+
+  @Put(':id/bookmark')
+  saveBookmark(@Req() req: Request & { user: { id: string } }, @Param('id') id: string) {
+    return this.bookmarks.save(id, req.user.id);
+  }
+
+  @Delete(':id/bookmark')
+  removeBookmark(@Req() req: Request & { user: { id: string } }, @Param('id') id: string) {
+    return this.bookmarks.remove(id, req.user.id);
   }
 }
 

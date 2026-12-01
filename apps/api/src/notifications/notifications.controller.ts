@@ -19,6 +19,11 @@ export class NotificationsController {
     return this.notifications.list(req.user.id, { cursor, limit: limit ? Number(limit) : undefined });
   }
 
+  @Get('unread-count')
+  unreadCount(@Req() req: Request & { user: { id: string } }) {
+    return this.notifications.unreadCount(req.user.id);
+  }
+
   @Patch(':id/read')
   markRead(@Req() req: Request & { user: { id: string } }, @Param('id') id: string) {
     return this.notifications.markRead(id, req.user.id);

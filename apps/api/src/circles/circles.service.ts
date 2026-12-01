@@ -140,6 +140,7 @@ export class CirclesService {
         displayName: member.user.profile?.displayName ?? 'Member',
         role: member.role,
         joinedAt: member.joinedAt?.toISOString() ?? null,
+        foundingMember: Boolean(member.user.isFoundingMember),
       })),
       nextCursor:
         members.length > limit && last?.joinedAt

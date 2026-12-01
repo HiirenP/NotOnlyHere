@@ -11,6 +11,8 @@ import { FeedPolicyService } from './feed-policy.service';
 import { POST_EDIT_WINDOW_MS, normalizeBody } from './feed.constants';
 import { PrismaService } from '../prisma/prisma.service';
 import { OutboxService } from '../outbox/outbox.service';
+import { NotificationsService } from '../notifications/notifications.service';
+import { NOTIFICATION_EVENTS, NOTIFICATION_KEYS } from '../notifications/notification-events';
 
 const COMMENT_MAX = 2000;
 const REACTION_KINDS: ReactionKind[] = ['SUPPORT', 'HUG', 'INSIGHTFUL'];
@@ -29,6 +31,7 @@ export class CommentsService {
     private readonly anonymous: AnonymousService,
     private readonly anonymousQuota: AnonymousQuotaService,
     private readonly outbox: OutboxService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async list(postId: string, viewerId: string) {
@@ -97,6 +100,35 @@ export class CommentsService {
     });
 
     await this.outbox.emitModerationEvaluate(comment.id, { commentId: comment.id });
+
+    const post = await this.prisma.post.findUnique({
+      where: { id: postId },
+      select: { authorUserId: true, body: true },
+    });
+    if (post?.authorUserId) {
+      const actorProfile = isAnonymous
+        ? null
+        : await this.prisma.profile.findUnique({ where: { userId: authorId }, select: { displayName: true } });
+      const actorDisplayName = isAnonymous
+        ? 'Someone'
+        : actorProfile?.displayName ?? 'A member';
+      await this.notifications.createSocial({
+        recipientUserId: post.authorUserId,
+        actorUserId: isAnonymous ? null : authorId,
+        eventType: NOTIFICATION_EVENTS.COMMENT_CREATED,
+        titleKey: NOTIFICATION_KEYS.commentCreated.titleKey,
+        bodyKey: NOTIFICATION_KEYS.commentCreated.bodyKey,
+        postId,
+        commentId: comment.id,
+        templateParams: {
+          actorDisplayName,
+          postPreview: post.body.slice(0, 80),
+          anonymous: isAnonymous,
+        },
+        sendEmail: true,
+      });
+    }
+
     return this.serialize(comment, authorId);
   }
 
@@ -219,6 +251,7 @@ export class ReactionsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly policy: FeedPolicyService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   assertKind(kind: string): ReactionKind {
@@ -243,6 +276,28 @@ export class ReactionsService {
       update: { kind },
       create: { postId, userId, kind },
     });
+
+    if (post.authorUserId) {
+      const actor = await this.prisma.profile.findUnique({
+        where: { userId },
+        select: { displayName: true },
+      });
+      await this.notifications.createSocial({
+        recipientUserId: post.authorUserId,
+        actorUserId: userId,
+        eventType: NOTIFICATION_EVENTS.POST_REACTION,
+        titleKey: NOTIFICATION_KEYS.postReaction.titleKey,
+        bodyKey: NOTIFICATION_KEYS.postReaction.bodyKey,
+        postId,
+        templateParams: {
+          actorDisplayName: actor?.displayName ?? 'A member',
+          reactionKind: kind,
+        },
+        sendEmail: false,
+        dedupeWindowMs: 24 * 60 * 60 * 1000,
+      });
+    }
+
     return this.getPostReactionSummary(postId, userId);
   }
 

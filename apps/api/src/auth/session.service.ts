@@ -175,6 +175,37 @@ export class SessionService {
     });
   }
 
+  /** Revoke every session except the one currently in use. */
+  async revokeOtherSessions(userId: string, currentSessionId: string, reason = 'logout_others') {
+    const now = new Date();
+    const keep = await this.prisma.session.findUnique({
+      where: { id: currentSessionId },
+      select: { familyId: true },
+    });
+    if (!keep) {
+      await this.revokeAllSessions(userId, reason);
+      return;
+    }
+
+    const otherFamilies = await this.prisma.sessionFamily.findMany({
+      where: { userId, revokedAt: null, NOT: { id: keep.familyId } },
+      select: { id: true },
+    });
+    const familyIds = otherFamilies.map((f) => f.id);
+    if (familyIds.length === 0) return;
+
+    await this.prisma.$transaction([
+      this.prisma.sessionFamily.updateMany({
+        where: { id: { in: familyIds } },
+        data: { revokedAt: now, revocationReason: reason },
+      }),
+      this.prisma.session.updateMany({
+        where: { familyId: { in: familyIds }, revokedAt: null },
+        data: { revokedAt: now },
+      }),
+    ]);
+  }
+
   async listSessions(userId: string, currentSessionId?: string) {
     const families = await this.prisma.sessionFamily.findMany({
       where: { userId, revokedAt: null },

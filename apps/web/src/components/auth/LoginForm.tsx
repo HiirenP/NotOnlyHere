@@ -5,13 +5,18 @@ import { AppLink } from '@/components/AppLink';
 import { usePrefixedPath } from '@/components/PathPrefixProvider';
 import { Button, Input } from '@notonlyhere/ui';
 
-export function LoginForm() {
+const DEMO_EMAIL = 'demo@notonlyhere.local';
+const DEMO_PASSWORD = 'Demo1234!';
+
+export function LoginForm({ demoLoginEnabled = false }: { demoLoginEnabled?: boolean }) {
   const searchParams = useSearchParams();
   const returnTo = searchParams.get('returnTo') ?? '/app';
   const error = searchParams.get('error') === 'invalid' ? 'Invalid email or password.' : '';
   const loginAction = usePrefixedPath('/api/auth/login');
   const googleOAuthHref = usePrefixedPath('/api/auth/oauth/google');
   const appleOAuthHref = usePrefixedPath('/api/auth/oauth/apple');
+  const memberDevLogin = usePrefixedPath('/api/dev-login');
+  const adminDevLogin = usePrefixedPath('/api/dev-login?role=admin');
 
   return (
     <div className="w-full max-w-md surface-card p-8 md:p-10 animate-fade-up">
@@ -24,6 +29,26 @@ export function LoginForm() {
         </p>
       </div>
 
+      {demoLoginEnabled ? (
+        <>
+          <div className="mb-5 grid grid-cols-2 gap-2">
+            <form action={memberDevLogin} method="POST">
+              <Button variant="secondary" fullWidth type="submit">
+                Demo member
+              </Button>
+            </form>
+            <form action={adminDevLogin} method="POST">
+              <Button variant="secondary" fullWidth type="submit">
+                Demo admin
+              </Button>
+            </form>
+          </div>
+          <p className="font-mono text-[11px] text-center text-foreground-500 mb-5">
+            One-click local login — no typing needed
+          </p>
+        </>
+      ) : null}
+
       <form action={loginAction} method="POST" className="space-y-5">
         <input type="hidden" name="returnTo" value={returnTo} />
         <Input
@@ -31,6 +56,7 @@ export function LoginForm() {
           name="email"
           autoComplete="username"
           required
+          defaultValue={demoLoginEnabled ? DEMO_EMAIL : undefined}
           placeholder="you@example.com"
         />
         <Input
@@ -39,6 +65,7 @@ export function LoginForm() {
           type="password"
           autoComplete="current-password"
           required
+          defaultValue={demoLoginEnabled ? DEMO_PASSWORD : undefined}
           placeholder="••••••••"
         />
         {error && (

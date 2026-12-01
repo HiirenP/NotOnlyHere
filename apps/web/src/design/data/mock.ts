@@ -45,6 +45,7 @@ export type PostImage = { src: string; alt: string };
 export type FeedPost = {
   id: string;
   author: string;
+  authorUserId?: string;
   username: string;
   avatar?: string;
   jobTitle?: string;
@@ -55,11 +56,22 @@ export type FeedPost = {
   content: string;
   images?: PostImage[];
   reactions: number;
+  reactionCounts?: { SUPPORT: number; HUG: number; INSIGHTFUL: number };
+  viewerReaction?: 'SUPPORT' | 'HUG' | 'INSIGHTFUL' | null;
   comments: number;
   shares: number;
   audience: string;
   liked?: boolean;
-  topComments?: { author: string; text: string }[];
+  bookmarked?: boolean;
+  foundingMember?: boolean;
+  version?: number;
+  isEdited?: boolean;
+  viewer?: {
+    isAuthor: boolean;
+    canEdit: boolean;
+    canDelete: boolean;
+  };
+  topComments?: { author: string; text: string; foundingMember?: boolean }[];
 };
 
 export type CircleHighlight = {
@@ -70,6 +82,7 @@ export type CircleHighlight = {
   hasNew: boolean;
   isYours?: boolean;
   circleId?: string;
+  username?: string;
 };
 
 export type CircleGroup = {
@@ -113,9 +126,10 @@ export const feedPosts: FeedPost[] = [
     shares: 3,
     audience: 'Circle',
     liked: true,
+    foundingMember: true,
     topComments: [
-      { author: 'Sam R.', text: 'Proud of you for showing up today.' },
-      { author: 'Morgan K.', text: 'One hour at a time — that really resonates.' },
+      { author: 'Sam R.', text: 'Proud of you for showing up today.', foundingMember: true },
+      { author: 'Morgan K.', text: 'One hour at a time — that really resonates.', foundingMember: true },
     ],
   },
   {
@@ -230,11 +244,31 @@ export const circles: CircleGroup[] = [
   },
 ];
 
-export const suggestedConnections = [
-  { name: 'Morgan Kim', username: 'morgank', avatar: images.avatar1, mutual: 3 },
-  { name: 'Priya Shah', username: 'priyas', avatar: images.avatar4, mutual: 5 },
-  { name: 'Chris Park', username: 'chrisp', avatar: images.avatar2, mutual: 2 },
+export const suggestedPeople = [
+  { name: 'Morgan Kim', username: 'morgank', avatar: images.avatar1, sharedCircle: 'Anxiety Support', mutual: 3, foundingMember: true },
+  { name: 'Priya Shah', username: 'priyas', avatar: images.avatar4, sharedCircle: 'New Parents', mutual: 5, foundingMember: true },
+  { name: 'Chris Park', username: 'chrisp', avatar: images.avatar2, sharedCircle: 'Work Stress', mutual: 2, foundingMember: false },
 ];
+
+export const blockedMembers = [
+  { id: 'b1', name: 'James Levin', username: 'jamesl', avatar: images.avatar2, blockedAt: 'Jul 12, 2026' },
+];
+
+export const referralStats = {
+  inviteCode: 'alexm',
+  inviteLink: 'https://notonlyhere.com/join/alexm',
+  sent: 12,
+  opened: 5,
+  joined: 3,
+  recent: [
+    { name: 'Taylor Brooks', joinedAt: 'Aug 10, 2026' },
+    { name: 'Chris Park', joinedAt: 'Aug 3, 2026' },
+    { name: 'Riley N.', joinedAt: 'Jul 28, 2026' },
+  ],
+};
+
+/** @deprecated use suggestedPeople */
+export const suggestedConnections = suggestedPeople;
 
 export const friendRequests = [
   { name: 'Emerson Calzoni', avatar: images.avatar3, mutual: 4 },
@@ -260,6 +294,9 @@ export const currentUser = {
   posts: 256,
   followers: 2500,
   following: 365,
+  foundingMember: true,
+  inviteCode: referralStats.inviteCode,
+  inviteLink: referralStats.inviteLink,
 };
 
 export const todaysNews = [
@@ -284,16 +321,16 @@ export const notifications = [
 export const adminUsers = [
   { id: 'u1', name: 'Alex Morgan', email: 'alex@example.com', username: 'alexm', status: 'Active', role: 'Member', joined: '2025-03-12', lastActive: '2026-07-30', posts: 42, avatar: images.avatar1 },
   { id: 'u2', name: 'Jordan Lee', email: 'jordan@example.com', username: 'jordanl', status: 'Suspended', role: 'Member', joined: '2025-01-08', lastActive: '2026-07-28', posts: 18, avatar: images.avatar2 },
-  { id: 'u3', name: 'Staff User', email: 'staff@notonlyhere.com', username: 'staff', status: 'Active', role: 'Staff', joined: '2024-11-01', lastActive: '2026-07-31', posts: 0, avatar: images.avatar3 },
+  { id: 'u3', name: 'Maya Chen', email: 'maya@notonlyhere.com', username: 'mayac', status: 'Active', role: 'Moderator', joined: '2024-11-01', lastActive: '2026-07-31', posts: 0, avatar: images.avatar3 },
   { id: 'u4', name: 'Sam Rivera', email: 'sam@example.com', username: 'samr', status: 'Active', role: 'Member', joined: '2025-05-20', lastActive: '2026-07-31', posts: 67, avatar: images.avatar3 },
-  { id: 'u5', name: 'Morgan Kim', email: 'morgan@example.com', username: 'morgank', status: 'Active', role: 'Circle Admin', joined: '2025-02-14', lastActive: '2026-07-29', posts: 124, avatar: images.avatar1 },
+  { id: 'u5', name: 'Morgan Kim', email: 'morgan@example.com', username: 'morgank', status: 'Active', role: 'Community Guide', joined: '2025-02-14', lastActive: '2026-07-29', posts: 124, avatar: images.avatar1 },
   { id: 'u6', name: 'Priya Shah', email: 'priya@example.com', username: 'priyas', status: 'Active', role: 'Member', joined: '2025-06-03', lastActive: '2026-07-27', posts: 9, avatar: images.avatar4 },
   { id: 'u7', name: 'Chris Park', email: 'chris@example.com', username: 'chrisp', status: 'Pending', role: 'Member', joined: '2026-07-25', lastActive: '2026-07-25', posts: 0, avatar: images.avatar2 },
   { id: 'u8', name: 'Taylor Brooks', email: 'taylor@example.com', username: 'taylorb', status: 'Active', role: 'Member', joined: '2025-08-11', lastActive: '2026-07-30', posts: 31, avatar: images.avatar4 },
   { id: 'u9', name: 'Emerson Calzoni', email: 'emerson@example.com', username: 'emersonc', status: 'Active', role: 'Member', joined: '2025-04-22', lastActive: '2026-07-28', posts: 55, avatar: images.avatar3 },
   { id: 'u10', name: 'James Levin', email: 'james@example.com', username: 'jamesl', status: 'Suspended', role: 'Member', joined: '2025-01-30', lastActive: '2026-07-15', posts: 3, avatar: images.avatar2 },
-  { id: 'u11', name: 'Content Admin', email: 'content@notonlyhere.com', username: 'content', status: 'Active', role: 'Staff', joined: '2024-09-01', lastActive: '2026-07-31', posts: 0, avatar: images.avatar1 },
-  { id: 'u12', name: 'Super Admin', email: 'admin@notonlyhere.com', username: 'admin', status: 'Active', role: 'Super Admin', joined: '2024-01-01', lastActive: '2026-07-31', posts: 0, avatar: images.avatar2 },
+  { id: 'u11', name: 'Content Admin', email: 'content@notonlyhere.com', username: 'content', status: 'Active', role: 'Admin', joined: '2024-09-01', lastActive: '2026-07-31', posts: 0, avatar: images.avatar1 },
+  { id: 'u12', name: 'Platform Owner', email: 'admin@notonlyhere.com', username: 'admin', status: 'Active', role: 'Owner', joined: '2024-01-01', lastActive: '2026-07-31', posts: 0, avatar: images.avatar2 },
 ];
 
 export const adminCircles = [
@@ -329,7 +366,7 @@ export const auditLog = [
   { id: 'l1', actor: 'staff@notonlyhere.com', action: 'Suspended user', target: '@jordanl', category: 'Enforcement', time: '2026-07-28 14:22 UTC' },
   { id: 'l2', actor: 'admin@notonlyhere.com', action: 'Approved circle', target: 'Grief & Loss', category: 'Moderation', time: '2026-07-27 09:10 UTC' },
   { id: 'l3', actor: 'content@notonlyhere.com', action: 'Published blog post', target: 'Grounding Techniques', category: 'Content', time: '2026-07-26 16:45 UTC' },
-  { id: 'l4', actor: 'admin@notonlyhere.com', action: 'Updated role', target: '@morgank → Circle Admin', category: 'Users', time: '2026-07-25 11:30 UTC' },
+  { id: 'l4', actor: 'admin@notonlyhere.com', action: 'Updated role', target: '@morgank → Community Guide', category: 'Users', time: '2026-07-25 11:30 UTC' },
   { id: 'l5', actor: 'staff@notonlyhere.com', action: 'Dismissed alert', target: 'Alert #a4', category: 'Safety', time: '2026-07-24 08:15 UTC' },
   { id: 'l6', actor: 'content@notonlyhere.com', action: 'Created event', target: 'Community Check-in', category: 'Content', time: '2026-07-23 13:00 UTC' },
   { id: 'l7', actor: 'admin@notonlyhere.com', action: 'Exported analytics', target: 'Growth report Q2', category: 'Analytics', time: '2026-07-22 17:45 UTC' },
@@ -356,4 +393,62 @@ export const resources = [
 export const events = [
   { id: 'e1', title: 'Community Check-in', date: 'Aug 2, 2026', time: '6:00 PM UTC', location: 'Online — link in details', rsvp: 42, cover: images.event1 },
   { id: 'e2', title: 'Mindful Breathing Workshop', date: 'Aug 9, 2026', time: '4:00 PM UTC', location: 'Community Center, Room B', rsvp: 18, cover: images.event2 },
+];
+
+export type CheckInMood = {
+  id: string;
+  emoji: string;
+  label: string;
+  circle: string;
+  circlePath: string;
+  avaPrompt: string;
+  discussion: string;
+};
+
+export const checkInMoods: CheckInMood[] = [
+  {
+    id: 'hopeful',
+    emoji: '🙂',
+    label: 'Hopeful',
+    circle: 'Anxiety Support',
+    circlePath: '/app/circles',
+    avaPrompt: 'Share what’s giving you hope today with Ava',
+    discussion: 'People celebrating small wins this week',
+  },
+  {
+    id: 'okay',
+    emoji: '😐',
+    label: 'Okay',
+    circle: 'Anxiety Support',
+    circlePath: '/app/circles',
+    avaPrompt: 'A gentle check-in with Ava — no pressure',
+    discussion: 'Quiet company: members just sitting together',
+  },
+  {
+    id: 'struggling',
+    emoji: '😔',
+    label: 'Struggling',
+    circle: 'Anxiety Support',
+    circlePath: '/app/circles',
+    avaPrompt: 'Talk it through gently with Ava',
+    discussion: '“I don’t need advice — just hearing me”',
+  },
+  {
+    id: 'overwhelmed',
+    emoji: '😰',
+    label: 'Overwhelmed',
+    circle: 'Work Stress',
+    circlePath: '/app/circles',
+    avaPrompt: 'Ground with Ava for a few calm minutes',
+    discussion: 'Work Stress Circle meets tonight',
+  },
+  {
+    id: 'exhausted',
+    emoji: '😴',
+    label: 'Exhausted',
+    circle: 'Late Night Lounge',
+    circlePath: '/app/circles',
+    avaPrompt: 'Rest-forward conversation with Ava',
+    discussion: 'Soft evening check-ins in Circles',
+  },
 ];

@@ -1,9 +1,10 @@
-import { Controller, Get, Post, Delete, Body, Req, UseGuards, Param, Res } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Req, UseGuards, Param, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { AuthGuard } from '../auth/auth.guard';
 import { AccountExportService, AccountDeletionService } from './account-lifecycle.service';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Controller('account')
 @UseGuards(AuthGuard)
@@ -11,10 +12,11 @@ export class AccountController {
   constructor(
     private readonly exports: AccountExportService,
     private readonly deletions: AccountDeletionService,
+    private readonly prisma: PrismaService,
   ) {}
 
   @Get()
-  getAccount(@Req() req: Request & { user: { id: string; email: string; status: string; profile: { displayName: string; username: string } | null; adminUserRoles: { role: { key: string } }[] } }) {
+  getAccount(@Req() req: Request & { user: { id: string; email: string; status: string; isFoundingMember?: boolean; onboardingCompletedAt?: Date | null; profile: { displayName: string; username: string } | null; adminUserRoles: { role: { key: string } }[] } }) {
     const user = req.user;
     return {
       id: user.id,
@@ -23,7 +25,19 @@ export class AccountController {
       displayName: user.profile?.displayName ?? 'Member',
       username: user.profile?.username ?? 'member',
       roles: user.adminUserRoles.map((r) => r.role.key),
+      foundingMember: Boolean(user.isFoundingMember),
+      onboardingCompletedAt: user.onboardingCompletedAt?.toISOString() ?? null,
     };
+  }
+
+  @Patch('onboarding')
+  async completeOnboarding(@Req() req: Request & { user: { id: string } }) {
+    const updated = await this.prisma.user.update({
+      where: { id: req.user.id },
+      data: { onboardingCompletedAt: new Date() },
+      select: { onboardingCompletedAt: true },
+    });
+    return { onboardingCompletedAt: updated.onboardingCompletedAt?.toISOString() ?? null };
   }
 
   @Post('export')

@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { randomUUID } from 'crypto';
+import { MessagingGateway } from './messaging.gateway';
 import { MessagingPolicyService } from './messaging-policy.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import {
@@ -20,6 +21,7 @@ export class MessagesService {
     private readonly prisma: PrismaService,
     private readonly policy: MessagingPolicyService,
     private readonly notifications: NotificationsService,
+    private readonly gateway: MessagingGateway,
   ) {}
 
   async list(conversationId: string, userId: string, options: { cursor?: string; limit?: number }) {
@@ -112,7 +114,52 @@ export class MessagesService {
       });
     }
 
+    for (const participant of participants) {
+      this.gateway.emitToUser(participant.userId, 'message:new', {
+        conversationId,
+        message: this.serialize(message, participant.userId),
+      });
+    }
+
     return this.serialize(message, senderId);
+  }
+
+  async search(userId: string, query: string, limit = 25) {
+    const q = query.trim();
+    if (q.length < 2) return { items: [] };
+    const rows = await this.prisma.message.findMany({
+      where: {
+        status: 'ACTIVE',
+        body: { contains: q, mode: 'insensitive' },
+        conversation: { participants: { some: { userId, leftAt: null } } },
+      },
+      include: {
+        conversation: {
+          include: { participants: { include: { user: { include: { profile: true } } } } },
+        },
+      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: Math.min(Math.max(limit, 1), 50),
+    });
+    return {
+      items: rows.map((row) => {
+        const other = row.conversation.participants.find((p) => p.userId !== userId);
+        return {
+          id: row.id,
+          conversationId: row.conversationId,
+          body: row.body,
+          createdAt: row.createdAt.toISOString(),
+          isSender: row.senderUserId === userId,
+          otherUser: other
+            ? {
+                id: other.userId,
+                username: other.user.profile?.username ?? 'member',
+                displayName: other.user.profile?.displayName ?? 'Member',
+              }
+            : null,
+        };
+      }),
+    };
   }
 
   assertEmoji(emoji: string) {

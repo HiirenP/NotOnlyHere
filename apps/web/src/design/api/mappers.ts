@@ -30,11 +30,27 @@ export function timeAgo(iso: string): string {
 }
 
 export function postItemToFeedPost(post: PostItem, circleName?: string, commentCount?: number): FeedPost {
-  const reactionTotal =
-    (post.reactions?.counts?.SUPPORT ?? 0) +
-    (post.reactions?.counts?.HUG ?? 0) +
-    (post.reactions?.counts?.INSIGHTFUL ?? 0);
+  const counts = {
+    SUPPORT: post.reactions?.counts?.SUPPORT ?? 0,
+    HUG: post.reactions?.counts?.HUG ?? 0,
+    INSIGHTFUL: post.reactions?.counts?.INSIGHTFUL ?? 0,
+  };
+  const reactionTotal = counts.SUPPORT + counts.HUG + counts.INSIGHTFUL;
   const comments = commentCount ?? post.commentCount ?? 0;
+  const postImages =
+    post.media?.length > 0
+      ? post.media
+          .filter((m) => m.url)
+          .sort((a, b) => a.position - b.position)
+          .map((m) => ({ src: m.url!, alt: m.altText ?? '' }))
+      : undefined;
+  const viewer = post.viewer
+    ? {
+        isAuthor: post.viewer.isAuthor,
+        canEdit: post.viewer.canEdit,
+        canDelete: post.viewer.canDelete,
+      }
+    : undefined;
 
   if (post.author.isAnonymous) {
     return {
@@ -46,18 +62,25 @@ export function postItemToFeedPost(post: PostItem, circleName?: string, commentC
       circleId: 'global',
       time: timeAgo(post.createdAt),
       content: post.body,
-      images: post.media[0]?.url ? [{ src: post.media[0].url, alt: post.media[0].altText ?? '' }] : undefined,
+      images: postImages,
       reactions: reactionTotal,
+      reactionCounts: counts,
+      viewerReaction: post.reactions?.viewerReaction ?? null,
       comments,
-      shares: 0,
-      audience: post.visibility,
-      liked: post.reactions?.viewerReaction === 'SUPPORT',
-    };
+    shares: 0,
+    audience: post.visibility,
+    liked: post.reactions?.viewerReaction === 'SUPPORT',
+    bookmarked: Boolean((post as { bookmarked?: boolean }).bookmarked),
+    version: post.version,
+    isEdited: post.isEdited,
+    viewer,
+  };
   }
 
   return {
     id: post.id,
     author: post.author.displayName,
+    authorUserId: post.author.id,
     username: post.author.username,
     avatar: post.author.avatar?.url ?? images.avatar2,
     anonymous: false,
@@ -65,12 +88,19 @@ export function postItemToFeedPost(post: PostItem, circleName?: string, commentC
     circleId: 'global',
     time: timeAgo(post.createdAt),
     content: post.body,
-    images: post.media[0]?.url ? [{ src: post.media[0].url, alt: post.media[0].altText ?? '' }] : undefined,
+    images: postImages,
     reactions: reactionTotal,
+    reactionCounts: counts,
+    viewerReaction: post.reactions?.viewerReaction ?? null,
     comments,
     shares: 0,
     audience: post.visibility,
     liked: Boolean(post.reactions?.viewerReaction),
+    bookmarked: Boolean((post as { bookmarked?: boolean }).bookmarked),
+    foundingMember: Boolean(post.author.foundingMember),
+    version: post.version,
+    isEdited: post.isEdited,
+    viewer,
   };
 }
 
@@ -91,7 +121,10 @@ export function circleSummaryToGroup(circle: CircleSummary): CircleGroup {
     cover: visuals.cover,
     thumb: visuals.thumb,
     members: circle.memberCount,
-    posts24h: Math.max(1, Math.floor(circle.memberCount / 50)),
+    posts24h:
+      circle.memberCount < 50
+        ? Math.max(1, circle.memberCount)
+        : Math.max(1, Math.floor(circle.memberCount / 12)),
     access,
     joined: circle.viewer.membershipStatus === 'ACTIVE',
     description: circle.description,
@@ -105,23 +138,86 @@ const NOTIFICATION_LABELS: Record<string, string> = {
   'notification.broadcast.body': 'You have a new community broadcast.',
   'notification.reaction.title': 'New reaction on your post',
   'notification.reaction.body': 'Someone reacted to your post.',
+  'notification.comment.title': 'New comment on your post',
+  'notification.comment.body': 'Someone commented on your post.',
+  'notification.connection_request.title': 'New connection request',
+  'notification.connection_request.body': 'Someone wants to connect with you.',
+  'notification.connection_accepted.title': 'Connection accepted',
+  'notification.connection_accepted.body': 'Someone accepted your connection request.',
+  'notification.circle_request.title': 'Circle join request',
+  'notification.circle_request.body': 'Someone requested to join your circle.',
   'notification.circle_approved.title': 'Circle request approved',
   'notification.circle_approved.body': 'Your circle join request was approved.',
+  'notification.circle_declined.title': 'Circle request declined',
+  'notification.circle_declined.body': 'Your circle join request was declined.',
+  'notification.circle_invite.title': 'Circle invite',
+  'notification.circle_invite.body': 'You were invited to a circle.',
+  'notification.message.title': 'New message',
+  'notification.message.body': 'You have a new message.',
   'notification.event_reminder.title': 'Event reminder',
   'notification.event_reminder.body': 'An event you RSVPd to is coming up soon.',
+  'notifications.event.reminder.title': 'Event reminder',
+  'notifications.event.reminder.body': 'An event you RSVPd to is coming up soon.',
 };
 
+function interpolateNotification(item: NotificationItem): string {
+  const params = (item.templateParams ?? {}) as Record<string, unknown>;
+  const actor = typeof params.actorDisplayName === 'string' ? params.actorDisplayName : item.actor?.displayName;
+  const circleName = typeof params.circleName === 'string' ? params.circleName : null;
+  const reactionKind = typeof params.reactionKind === 'string' ? params.reactionKind : null;
+  const preview = typeof params.preview === 'string' ? params.preview : typeof params.postPreview === 'string' ? params.postPreview : null;
+  const title = typeof params.title === 'string' ? params.title : null;
+
+  switch (item.eventType) {
+    case 'comment.created':
+      return actor
+        ? `${actor} commented on your post${preview ? `: “${preview}”` : '.'}`
+        : NOTIFICATION_LABELS[item.bodyKey] ?? 'Someone commented on your post.';
+    case 'post.reaction': {
+      const kindLabel = reactionKind === 'HUG' ? 'sent a hug on' : reactionKind === 'INSIGHTFUL' ? 'found insightful' : 'supported';
+      return actor ? `${actor} ${kindLabel} your post.` : NOTIFICATION_LABELS[item.bodyKey] ?? 'Someone reacted to your post.';
+    }
+    case 'connection.requested':
+      return actor ? `${actor} sent you a connection request.` : NOTIFICATION_LABELS[item.bodyKey] ?? 'New connection request.';
+    case 'connection.accepted':
+      return actor ? `${actor} accepted your connection request.` : NOTIFICATION_LABELS[item.bodyKey] ?? 'Connection accepted.';
+    case 'circle.membership_requested':
+      return actor
+        ? `${actor} requested to join ${circleName ?? 'your circle'}.`
+        : NOTIFICATION_LABELS[item.bodyKey] ?? 'Circle join request.';
+    case 'circle.membership.approved':
+      return `Your request to join ${circleName ?? 'a circle'} was approved.`;
+    case 'circle.membership.declined':
+      return `Your request to join ${circleName ?? 'a circle'} was declined.`;
+    case 'circle.invite_received':
+      return circleName ? `You were invited to ${circleName}.` : NOTIFICATION_LABELS[item.bodyKey] ?? 'Circle invite.';
+    case 'message.received':
+      return actor
+        ? `${actor} sent you a message${preview ? `: “${preview}”` : '.'}`
+        : NOTIFICATION_LABELS[item.bodyKey] ?? 'You have a new message.';
+    case 'broadcast.sent':
+      return title ?? NOTIFICATION_LABELS[item.bodyKey] ?? 'Community announcement';
+    case 'event.reminder':
+      return NOTIFICATION_LABELS[item.bodyKey] ?? NOTIFICATION_LABELS[item.titleKey] ?? 'Event reminder';
+    default:
+      return NOTIFICATION_LABELS[item.bodyKey] ?? NOTIFICATION_LABELS[item.titleKey] ?? item.bodyKey ?? item.titleKey;
+  }
+}
+
 export function notificationToListItem(item: NotificationItem) {
-  const text = NOTIFICATION_LABELS[item.bodyKey] ?? NOTIFICATION_LABELS[item.titleKey] ?? item.bodyKey ?? item.titleKey;
   return {
     id: item.id,
-    text,
+    text: interpolateNotification(item),
     time: timeAgo(item.createdAt),
     unread: !item.readAt,
-    avatar: undefined as string | undefined,
+    avatar: item.actor?.avatarUrl ?? undefined,
+    actorName: item.actor?.displayName,
     postId: item.targets.postId,
+    commentId: item.targets.commentId,
     circleId: item.targets.circleId,
     conversationId: item.targets.conversationId,
+    connectionId: item.targets.connectionId,
+    eventId: item.targets.eventId ?? null,
     eventType: item.eventType,
   };
 }
@@ -184,6 +280,8 @@ export function profileToCurrentUser(profile: ProfileResponse, postCount = 0, ci
     canConnect: profile.viewer.canConnect,
     canMessage: profile.viewer.canMessage,
     connectionStatus: profile.viewer.connectionStatus,
+    isBlocked: Boolean(profile.viewer.isBlocked),
+    isBlockedBy: Boolean(profile.viewer.isBlockedBy),
     userId: profile.userId,
   };
 }
@@ -193,6 +291,7 @@ export function conversationToListItem(conv: {
   otherUser: { displayName: string; username: string; id?: string } | null;
   lastMessage: { body: string | null; createdAt: string } | null;
   updatedAt: string;
+  unreadCount?: number;
 }) {
   const avatars = [images.avatar2, images.avatar3, images.avatar1];
   const idx = conv.id.charCodeAt(conv.id.length - 1) % avatars.length;
@@ -204,7 +303,8 @@ export function conversationToListItem(conv: {
     avatar: avatars[idx],
     preview: conv.lastMessage?.body ?? 'Start a conversation',
     time: timeAgo(conv.updatedAt),
-    unread: false,
+    unreadCount: conv.unreadCount ?? 0,
+    unread: (conv.unreadCount ?? 0) > 0,
     online: false,
   };
 }

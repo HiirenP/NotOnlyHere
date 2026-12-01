@@ -255,12 +255,18 @@ model User {
   deletionRequestedAt           DateTime?  @map("deletion_requested_at")
   deletionDueAt                 DateTime?  @map("deletion_due_at")
   deletedAt                     DateTime?  @map("deleted_at")
+  isFoundingMember              Boolean    @default(false) @map("is_founding_member")
+  onboardingCompletedAt         DateTime?  @map("onboarding_completed_at")
   anonymizedReference           String     @unique @default(uuid()) @map("anonymized_reference") @db.Uuid
   version                       Int        @default(1)
   createdAt                     DateTime   @default(now()) @map("created_at")
   updatedAt                     DateTime   @updatedAt @map("updated_at")
 
   profile         Profile?
+  referralsSent   ReferralAttribution[] @relation("ReferralReferrer")
+  referralReceived ReferralAttribution? @relation("ReferralReferee")
+  contentReportsFiled    ContentReport[] @relation("ContentReportReporter")
+  contentReportsReviewed ContentReport[] @relation("ContentReportReviewer")
   credential      Credential?
   identities      UserIdentity[]
   emailTokens     EmailToken[]
@@ -276,6 +282,7 @@ model User {
   posts           Post[]
   comments        Comment[]
   postReactions   PostReaction[]
+  postBookmarks   PostBookmark[]
   commentReactions CommentReaction[]
   anonymousUsageDaily AnonymousUsageDaily[]
   postAnonymousAuthors PostAnonymousAuthor[]
@@ -526,6 +533,7 @@ model Post {
   linkPreview     PostLinkPreview?
   comments        Comment[]
   reactions       PostReaction[]
+  bookmarks       PostBookmark[]
   notifications   Notification[]
   aiModFlags      AiModFlag[]
 
@@ -665,6 +673,19 @@ model PostReaction {
   @@id([postId, userId])
   @@index([userId, createdAt])
   @@map("post_reactions")
+}
+
+model PostBookmark {
+  userId    String   @map("user_id") @db.Uuid
+  postId    String   @map("post_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId])
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("post_bookmarks")
 }
 
 model CommentReaction {
@@ -834,6 +855,7 @@ model ConversationParticipant {
   userId         String    @map("user_id") @db.Uuid
   joinedAt       DateTime  @default(now()) @map("joined_at")
   leftAt         DateTime? @map("left_at")
+  lastReadAt     DateTime? @map("last_read_at")
 
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -1566,6 +1588,44 @@ model LegacyRedirect {
   updatedAt  DateTime @updatedAt @map("updated_at")
 
   @@map("legacy_redirects")
+}
+
+model ReferralAttribution {
+  id              String   @id @default(uuid()) @db.Uuid
+  referrerUserId  String   @map("referrer_user_id") @db.Uuid
+  refereeUserId   String   @unique @map("referee_user_id") @db.Uuid
+  referralCode    String   @map("referral_code")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  referrer User @relation("ReferralReferrer", fields: [referrerUserId], references: [id], onDelete: Cascade)
+  referee  User @relation("ReferralReferee", fields: [refereeUserId], references: [id], onDelete: Cascade)
+
+  @@index([referrerUserId, createdAt])
+  @@index([referralCode])
+  @@map("referral_attributions")
+}
+
+model ContentReport {
+  id               String    @id @default(uuid()) @db.Uuid
+  reporterUserId   String    @map("reporter_user_id") @db.Uuid
+  targetType       String    @map("target_type")
+  targetId         String    @map("target_id") @db.Uuid
+  reason           String
+  details          String?
+  status           String    @default("OPEN")
+  reviewedByUserId String?   @map("reviewed_by_user_id") @db.Uuid
+  reviewedAt       DateTime? @map("reviewed_at")
+  resolutionNote   String?   @map("resolution_note")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  reporter User  @relation("ContentReportReporter", fields: [reporterUserId], references: [id], onDelete: Cascade)
+  reviewer User? @relation("ContentReportReviewer", fields: [reviewedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+  @@index([reporterUserId])
+  @@map("content_reports")
 }
 
 model AdminRole {

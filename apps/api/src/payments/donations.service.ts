@@ -94,6 +94,7 @@ export class DonationsService {
         : {},
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: limit + 1,
+      include: { user: { select: { email: true, profile: { select: { displayName: true } } } } },
     });
 
     const page = rows.slice(0, limit);
@@ -102,6 +103,8 @@ export class DonationsService {
       items: page.map((row) => ({
         id: row.id,
         publicId: row.publicId,
+        donorName: row.user?.profile?.displayName ?? null,
+        donorEmail: row.user?.email ?? null,
         status: row.status,
         frequency: row.frequency,
         amountMinor: Number(row.amountMinor),

@@ -246,7 +246,7 @@ export class PostsService {
       editedAt: Date | null;
       deletedAt: Date | null;
       createdAt: Date;
-      author: { profile: { username: string; displayName: string; avatarMediaId: string | null } | null } | null;
+      author: { isFoundingMember?: boolean; profile: { username: string; displayName: string; avatarMediaId: string | null } | null } | null;
       anonymousAuthor?: { displayLabel: string; userId: string | null } | null;
       media?: { position: number; altText: string | null; mediaId: string; media: { id: string } }[];
       linkPreview?: {
@@ -294,6 +294,7 @@ export class PostsService {
             username: profile?.username ?? 'member',
             displayName: profile?.displayName ?? 'Member',
             avatar: this.media.serializeMedia(profile?.avatarMediaId),
+            foundingMember: Boolean(post.author?.isFoundingMember),
           },
       media: (post.media ?? []).map((item) => ({
         id: item.mediaId,

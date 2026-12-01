@@ -59,7 +59,7 @@ function VerifyEmailContent() {
         </p>
       )}
       {status === 'success' ? (
-        <Link href="/login" className="gradient-btn inline-block font-mono text-xs uppercase tracking-wider text-background-50 px-5 py-3">
+        <Link href="/login?returnTo=/app/onboarding" className="gradient-btn inline-block font-mono text-xs uppercase tracking-wider text-background-50 px-5 py-3">
           Sign in
         </Link>
       ) : (

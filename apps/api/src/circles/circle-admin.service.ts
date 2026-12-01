@@ -10,6 +10,8 @@ import { randomBytes } from 'crypto';
 import { AuditService } from '../audit/audit.service';
 import { OutboxService } from '../outbox/outbox.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
+import { NOTIFICATION_EVENTS, NOTIFICATION_KEYS } from '../notifications/notification-events';
 
 function slugify(value: string) {
   return value
@@ -25,6 +27,7 @@ export class CircleAdminService {
     private readonly prisma: PrismaService,
     private readonly outbox: OutboxService,
     private readonly audit: AuditService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async assertCircleAdmin(circleId: string, userId: string) {
@@ -167,6 +170,23 @@ export class CircleAdminService {
         data: { memberCount: { increment: 1 } },
       });
     });
+
+    const circle = await this.prisma.circle.findUnique({ where: { id: circleId }, select: { name: true } });
+    const admin = await this.prisma.profile.findUnique({ where: { userId: adminId }, select: { displayName: true } });
+    await this.notifications.createSocial({
+      recipientUserId: userId,
+      actorUserId: adminId,
+      eventType: NOTIFICATION_EVENTS.CIRCLE_MEMBERSHIP_APPROVED,
+      titleKey: NOTIFICATION_KEYS.circleMembershipApproved.titleKey,
+      bodyKey: NOTIFICATION_KEYS.circleMembershipApproved.bodyKey,
+      circleId,
+      templateParams: {
+        circleName: circle?.name ?? 'a circle',
+        actorDisplayName: admin?.displayName ?? 'A circle admin',
+      },
+      sendEmail: true,
+    });
+
     return { ok: true, status: 'ACTIVE' };
   }
 
@@ -187,6 +207,21 @@ export class CircleAdminService {
         decidedByUserId: adminId,
       },
     });
+
+    const circle = await this.prisma.circle.findUnique({ where: { id: circleId }, select: { name: true } });
+    await this.notifications.createSocial({
+      recipientUserId: userId,
+      actorUserId: adminId,
+      eventType: NOTIFICATION_EVENTS.CIRCLE_MEMBERSHIP_DECLINED,
+      titleKey: NOTIFICATION_KEYS.circleMembershipDeclined.titleKey,
+      bodyKey: NOTIFICATION_KEYS.circleMembershipDeclined.bodyKey,
+      circleId,
+      templateParams: {
+        circleName: circle?.name ?? 'a circle',
+      },
+      sendEmail: true,
+    });
+
     return { ok: true, status: 'DECLINED' };
   }
 

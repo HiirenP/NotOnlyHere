@@ -13,6 +13,8 @@ export type AccountResponse = {
   displayName: string;
   username: string;
   roles: string[];
+  foundingMember: boolean;
+  onboardingCompletedAt: string | null;
 };
 
 export type ApiErrorBody = {
@@ -58,7 +60,11 @@ export type ProfileSummary = {
   avatar: ProfileMediaRef | null;
   cover: ProfileMediaRef | null;
   connectionCount: number;
+  supportGiven?: number;
+  kindResponses?: number;
+  circlesJoined?: number;
   version: number;
+  foundingMember?: boolean;
 };
 
 export type ProfileViewerContext = {
@@ -155,7 +161,24 @@ export type PostAuthor =
       username: string;
       displayName: string;
       avatar: ProfileMediaRef | null;
+      foundingMember?: boolean;
     };
+
+export type ReferralStatsResponse = {
+  inviteCode: string;
+  inviteLink: string;
+  sent: number;
+  opened: number;
+  joined: number;
+  recent: { name: string; joinedAt: string }[];
+};
+
+export type ContentReportRequest = {
+  targetType: 'post' | 'comment' | 'user';
+  targetId: string;
+  reason: string;
+  details?: string;
+};
 
 export type PostViewerContext = {
   isAuthor: boolean;
@@ -290,6 +313,7 @@ export type CircleMemberItem = {
   displayName: string;
   role: CircleRole;
   joinedAt: string | null;
+  foundingMember?: boolean;
 };
 
 export type CircleMembersResponse = {
@@ -305,6 +329,12 @@ export type NotificationItem = {
   templateParams: Record<string, unknown>;
   readAt: string | null;
   createdAt: string;
+  actor?: {
+    id: string;
+    username: string;
+    displayName: string;
+    avatarUrl: string | null;
+  } | null;
   targets: {
     actorUserId: string | null;
     postId: string | null;
@@ -313,6 +343,8 @@ export type NotificationItem = {
     circleId: string | null;
     conversationId: string | null;
     targetUserId: string | null;
+    eventId?: string | null;
+    circleInviteId?: string | null;
   };
 };
 
