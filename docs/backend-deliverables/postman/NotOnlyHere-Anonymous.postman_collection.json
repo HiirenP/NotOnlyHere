@@ -1,0 +1,53 @@
+{
+  "info": {
+    "_postman_id": "9067c811-d81b-44ee-92f3-41d2477c8df8",
+    "name": "NotOnlyHere — Anonymous",
+    "description": "Anonymous posting daily quota.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001"
+    },
+    {
+      "key": "sessionCookie",
+      "value": "noh_access=REPLACE_AFTER_LOGIN"
+    }
+  ],
+  "item": [
+    {
+      "name": "Get Anonymous Quota",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "{{sessionCookie}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/anonymous/quota",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "anonymous",
+            "quota"
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    }
+  ]
+}
