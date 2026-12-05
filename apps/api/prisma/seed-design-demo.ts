@@ -49,6 +49,7 @@ async function upsertMember(
   await prisma.user.upsert({
     where: { id },
     update: {
+      isFoundingMember: true,
       profile: {
         update: { displayName, bio, username },
       },
@@ -56,6 +57,7 @@ async function upsertMember(
     create: {
       id,
       email,
+      isFoundingMember: true,
       ...ctx.baseUser,
       profile: { create: { username, displayName, bio } },
       credential: { create: { passwordHash: ctx.passwordHash, passwordChangedAt: ctx.now } },
@@ -301,12 +303,22 @@ export async function seedDesignDemo(prisma: PrismaClient, ctx: SeedCtx) {
     });
   }
 
+  // Keep a couple accepted connections for inbox/DM demos, but leave
+  // Morgan / Priya / Chris unwired so "People to welcome" has real candidates.
   const connections = [
     { requesterId: demoUserId, addresseeId: jordanId },
     { requesterId: demoUserId, addresseeId: samId },
-    { requesterId: demoUserId, addresseeId: morganId },
-    { requesterId: priyaId, addresseeId: demoUserId },
   ];
+
+  // Clear stale seeded welcomes that previously blocked the right-rail list.
+  await prisma.connection.deleteMany({
+    where: {
+      OR: [
+        { requesterId: demoUserId, addresseeId: { in: [morganId, priyaId, chrisId, taylorId] } },
+        { addresseeId: demoUserId, requesterId: { in: [morganId, priyaId, chrisId, taylorId] } },
+      ],
+    },
+  });
 
   for (const conn of connections) {
     await prisma.connection.upsert({

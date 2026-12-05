@@ -21,7 +21,10 @@ export async function requireAccount(returnTo: string): Promise<AccountResponse>
 
 export async function requireAdmin(returnTo: string): Promise<AccountResponse> {
   const account = await requireAccount(returnTo);
-  const isAdmin = account.roles.includes('SUPER_ADMIN') || account.roles.includes('STAFF');
+  // Any admin role may open the console; the API enforces per-endpoint permissions.
+  const isAdmin = ['SUPER_ADMIN', 'STAFF', 'MODERATOR', 'CONTENT_EDITOR', 'ANALYST'].some((role) =>
+    account.roles.includes(role),
+  );
   if (!isAdmin) {
     await ingressRedirect('/app');
     throw new Error('Redirecting to app');

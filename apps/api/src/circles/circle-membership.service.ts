@@ -8,6 +8,8 @@ import {
 import { OutboxService } from '../outbox/outbox.service';
 import { CirclePolicyService } from './circle-policy.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
+import { NOTIFICATION_EVENTS, NOTIFICATION_KEYS } from '../notifications/notification-events';
 
 @Injectable()
 export class CircleMembershipService {
@@ -15,6 +17,7 @@ export class CircleMembershipService {
     private readonly prisma: PrismaService,
     private readonly policy: CirclePolicyService,
     private readonly outbox: OutboxService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async join(circleId: string, userId: string) {
@@ -89,6 +92,33 @@ export class CircleMembershipService {
     });
 
     await this.outbox.emitCircleMembershipRequested(circleId, userId);
+
+    const [admins, requester] = await Promise.all([
+      this.prisma.circleMember.findMany({
+        where: { circleId, status: 'ACTIVE', role: 'ADMIN' },
+        select: { userId: true },
+      }),
+      this.prisma.profile.findUnique({ where: { userId }, select: { displayName: true, username: true } }),
+    ]);
+    await Promise.all(
+      admins.map((admin) =>
+        this.notifications.createSocial({
+          recipientUserId: admin.userId,
+          actorUserId: userId,
+          eventType: NOTIFICATION_EVENTS.CIRCLE_MEMBERSHIP_REQUESTED,
+          titleKey: NOTIFICATION_KEYS.circleMembershipRequested.titleKey,
+          bodyKey: NOTIFICATION_KEYS.circleMembershipRequested.bodyKey,
+          circleId,
+          templateParams: {
+            circleName: circle.name,
+            actorDisplayName: requester?.displayName ?? 'A member',
+            actorUsername: requester?.username ?? 'member',
+          },
+          sendEmail: true,
+        }),
+      ),
+    );
+
     return { status: 'PENDING' as const, message: 'Join request submitted.' };
   }
 

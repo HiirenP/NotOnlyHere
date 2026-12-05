@@ -33,9 +33,33 @@ export class ConversationsController {
     return this.conversations.createOrGet(req.user.id, body.userId);
   }
 
+  @Get('unread-count')
+  unreadCount(@Req() req: Request & { user: { id: string } }) {
+    return this.conversations.unreadTotal(req.user.id);
+  }
+
+  @Get('search')
+  search(
+    @Req() req: Request & { user: { id: string } },
+    @Query('q') q?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.messages.search(req.user.id, q ?? '', limit ? Number(limit) : undefined);
+  }
+
   @Get(':id')
   get(@Req() req: Request & { user: { id: string } }, @Param('id') id: string) {
     return this.conversations.get(id, req.user.id);
+  }
+
+  @Post(':id/read')
+  markRead(@Req() req: Request & { user: { id: string } }, @Param('id') id: string) {
+    return this.conversations.markRead(id, req.user.id);
+  }
+
+  @Delete(':id')
+  leave(@Req() req: Request & { user: { id: string } }, @Param('id') id: string) {
+    return this.conversations.leave(id, req.user.id);
   }
 
   @Get(':id/messages')

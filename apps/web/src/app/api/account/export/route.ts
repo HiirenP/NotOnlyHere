@@ -1,6 +1,11 @@
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { forwardSetCookies, proxyToApi } from '@/lib/api-server';
+import { proxyGet } from '@/lib/bff-route';
+
+export async function GET() {
+  return proxyGet('/account/export');
+}
 
 export async function POST(request: Request) {
   const cookieStore = await cookies();

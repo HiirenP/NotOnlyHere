@@ -1,7 +1,15 @@
 import { NextResponse } from 'next/server';
 import { redirectTo } from '@/lib/redirect';
 
+function isDemoLoginEnabled() {
+  return process.env.NODE_ENV !== 'production' && process.env.PHASE0_DEV_AUTH === 'true';
+}
+
 export async function POST(request: Request) {
+  if (!isDemoLoginEnabled()) {
+    return NextResponse.json({ error: 'Demo login is disabled' }, { status: 403 });
+  }
+
   const url = new URL(request.url);
   const isAdmin = url.searchParams.get('role') === 'admin';
   const apiUrl = process.env.API_URL ?? 'http://localhost:3001';

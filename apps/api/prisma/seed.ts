@@ -17,8 +17,12 @@ async function main() {
   const passwordHash = await argon2.hash(DEMO_PASSWORD, { type: argon2.argon2id });
 
   const roles = [
-    { key: 'SUPER_ADMIN', displayName: 'Super Admin', permissions: ['*'] },
-    { key: 'MODERATOR', displayName: 'Moderator', permissions: ['ai_flags.review'] },
+    {
+      key: 'SUPER_ADMIN',
+      displayName: 'Super Admin',
+      permissions: ['*', 'user.read', 'user.moderate', 'audit.read', 'donation.read', 'role.assign'],
+    },
+    { key: 'MODERATOR', displayName: 'Moderator', permissions: ['ai_flags.review', 'member_reports.review', 'user.read', 'user.moderate'] },
     { key: 'STAFF', displayName: 'Staff', permissions: ['event.write'] },
     { key: 'CONTENT_EDITOR', displayName: 'Content Editor', permissions: ['blog.read', 'blog.write', 'blog.publish', 'resource.write'] },
     { key: 'ANALYST', displayName: 'Analyst', permissions: ['analytics.read', 'analytics.export'] },
@@ -57,10 +61,12 @@ async function main() {
 
   await prisma.user.upsert({
     where: { id: demoUserId },
-    update: {},
+    update: { isFoundingMember: true, onboardingCompletedAt: now },
     create: {
       id: demoUserId,
       email: 'demo@notonlyhere.local',
+      isFoundingMember: true,
+      onboardingCompletedAt: now,
       ...baseUser,
       profile: {
         create: {
@@ -86,10 +92,12 @@ async function main() {
 
   await prisma.user.upsert({
     where: { id: adminUserId },
-    update: {},
+    update: { isFoundingMember: true, onboardingCompletedAt: now },
     create: {
       id: adminUserId,
       email: 'admin@notonlyhere.local',
+      isFoundingMember: true,
+      onboardingCompletedAt: now,
       ...baseUser,
       profile: {
         create: {
@@ -121,10 +129,11 @@ async function main() {
 
   await prisma.user.upsert({
     where: { id: member2UserId },
-    update: {},
+    update: { isFoundingMember: true },
     create: {
       id: member2UserId,
       email: 'member2@notonlyhere.local',
+      isFoundingMember: true,
       ...baseUser,
       profile: {
         create: {
@@ -150,10 +159,11 @@ async function main() {
 
   await prisma.user.upsert({
     where: { id: disposableUserId },
-    update: {},
+    update: { isFoundingMember: true },
     create: {
       id: disposableUserId,
       email: 'disposable@notonlyhere.local',
+      isFoundingMember: true,
       ...baseUser,
       profile: {
         create: {
@@ -364,6 +374,21 @@ async function main() {
     adminUserId,
     member2UserId,
   });
+
+  // Green shield: first 1,000 registrants (by createdAt) are founding members.
+  const foundingIds = (
+    await prisma.user.findMany({
+      orderBy: { createdAt: 'asc' },
+      take: 1000,
+      select: { id: true },
+    })
+  ).map((u) => u.id);
+  if (foundingIds.length) {
+    await prisma.user.updateMany({
+      where: { id: { in: foundingIds } },
+      data: { isFoundingMember: true },
+    });
+  }
 }
 
 main()

@@ -7,7 +7,10 @@ import {
 import type { ConnectionStatus } from '@notonlyhere/contracts';
 import { BlockService } from './block.service';
 import { ActivityService } from '../activity/activity.service';
+import { MediaService } from '../media/media.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
+import { NOTIFICATION_EVENTS, NOTIFICATION_KEYS } from '../notifications/notification-events';
 
 @Injectable()
 export class ConnectionService {
@@ -15,6 +18,8 @@ export class ConnectionService {
     private readonly prisma: PrismaService,
     private readonly blocks: BlockService,
     private readonly activity: ActivityService,
+    private readonly notifications: NotificationsService,
+    private readonly media: MediaService,
   ) {}
 
   private async findPairConnection(userA: string, userB: string) {
@@ -132,6 +137,20 @@ export class ConnectionService {
       },
     });
 
+    await this.notifications.createSocial({
+      recipientUserId: addressee.id,
+      actorUserId: requesterId,
+      eventType: NOTIFICATION_EVENTS.CONNECTION_REQUESTED,
+      titleKey: NOTIFICATION_KEYS.connectionRequested.titleKey,
+      bodyKey: NOTIFICATION_KEYS.connectionRequested.bodyKey,
+      connectionId: created.id,
+      templateParams: {
+        actorDisplayName: created.requester.profile?.displayName ?? 'A member',
+        actorUsername: created.requester.profile?.username ?? 'member',
+      },
+      sendEmail: true,
+    });
+
     return this.serialize(created, requesterId);
   }
 
@@ -176,6 +195,20 @@ export class ConnectionService {
       this.activity.recordConnectionAccepted(updated.addresseeId, updated.requester.profile!.displayName),
     ]);
 
+    await this.notifications.createSocial({
+      recipientUserId: updated.requesterId,
+      actorUserId: updated.addresseeId,
+      eventType: NOTIFICATION_EVENTS.CONNECTION_ACCEPTED,
+      titleKey: NOTIFICATION_KEYS.connectionAccepted.titleKey,
+      bodyKey: NOTIFICATION_KEYS.connectionAccepted.bodyKey,
+      connectionId: updated.id,
+      templateParams: {
+        actorDisplayName: updated.addressee.profile?.displayName ?? 'A member',
+        actorUsername: updated.addressee.profile?.username ?? 'member',
+      },
+      sendEmail: true,
+    });
+
     return this.serialize(updated, userId);
   }
 
@@ -201,6 +234,134 @@ export class ConnectionService {
     });
   }
 
+  /**
+   * Recent members the viewer can welcome: prefer shared-circle peers who are
+   * not already connected (ACCEPTED/PENDING), then fall back to recent platform users.
+   */
+  async listPeopleToWelcome(viewerId: string, limit = 3) {
+    const take = Math.min(Math.max(limit, 1), 12);
+
+    const [connections, blocks, memberships] = await Promise.all([
+      this.prisma.connection.findMany({
+        where: {
+          status: { in: ['ACCEPTED', 'PENDING'] },
+          OR: [{ requesterId: viewerId }, { addresseeId: viewerId }],
+        },
+        select: { requesterId: true, addresseeId: true },
+      }),
+      this.prisma.userBlock.findMany({
+        where: { OR: [{ blockerId: viewerId }, { blockedId: viewerId }] },
+        select: { blockerId: true, blockedId: true },
+      }),
+      this.prisma.circleMember.findMany({
+        where: { userId: viewerId, status: 'ACTIVE' },
+        select: { circleId: true },
+      }),
+    ]);
+
+    const excluded = new Set<string>([viewerId]);
+    for (const c of connections) {
+      excluded.add(c.requesterId);
+      excluded.add(c.addresseeId);
+    }
+    for (const b of blocks) {
+      excluded.add(b.blockerId);
+      excluded.add(b.blockedId);
+    }
+
+    const circleIds = memberships.map((m) => m.circleId);
+    const candidates: {
+      userId: string;
+      username: string;
+      displayName: string;
+      avatarMediaId: string | null;
+      foundingMember: boolean;
+      sharedCircle: string;
+      joinedAt: Date;
+    }[] = [];
+    const seen = new Set<string>();
+
+    if (circleIds.length > 0) {
+      const peers = await this.prisma.circleMember.findMany({
+        where: {
+          circleId: { in: circleIds },
+          status: 'ACTIVE',
+          userId: { notIn: [...excluded] },
+        },
+        include: {
+          circle: { select: { name: true } },
+          user: {
+            select: {
+              id: true,
+              status: true,
+              isFoundingMember: true,
+              profile: { select: { username: true, displayName: true, avatarMediaId: true } },
+            },
+          },
+        },
+        orderBy: [{ joinedAt: 'desc' }, { userId: 'desc' }],
+        take: 40,
+      });
+
+      for (const peer of peers) {
+        if (peer.user.status !== 'ACTIVE' || !peer.user.profile || seen.has(peer.userId)) continue;
+        seen.add(peer.userId);
+        candidates.push({
+          userId: peer.userId,
+          username: peer.user.profile.username,
+          displayName: peer.user.profile.displayName,
+          avatarMediaId: peer.user.profile.avatarMediaId,
+          foundingMember: Boolean(peer.user.isFoundingMember),
+          sharedCircle: peer.circle.name,
+          joinedAt: peer.joinedAt ?? new Date(0),
+        });
+      }
+    }
+
+    if (candidates.length < take) {
+      const recent = await this.prisma.user.findMany({
+        where: {
+          status: 'ACTIVE',
+          id: { notIn: [...excluded, ...seen] },
+          profile: { isNot: null },
+        },
+        select: {
+          id: true,
+          isFoundingMember: true,
+          createdAt: true,
+          profile: { select: { username: true, displayName: true, avatarMediaId: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: take * 3,
+      });
+
+      for (const user of recent) {
+        if (!user.profile || seen.has(user.id)) continue;
+        seen.add(user.id);
+        candidates.push({
+          userId: user.id,
+          username: user.profile.username,
+          displayName: user.profile.displayName,
+          avatarMediaId: user.profile.avatarMediaId,
+          foundingMember: Boolean(user.isFoundingMember),
+          sharedCircle: 'Community',
+          joinedAt: user.createdAt,
+        });
+        if (candidates.length >= take) break;
+      }
+    }
+
+    return candidates.slice(0, take).map((person) => ({
+      userId: person.userId,
+      username: person.username,
+      displayName: person.displayName,
+      avatar: this.media.serializeMedia(person.avatarMediaId),
+      sharedCircle: person.sharedCircle,
+      foundingMember: person.foundingMember,
+      joinedAt: person.joinedAt.toISOString(),
+    }));
+  }
+
   private serialize(
     connection: {
       id: string;
@@ -209,8 +370,14 @@ export class ConnectionService {
       addresseeId: string;
       createdAt: Date;
       respondedAt: Date | null;
-      requester: { id: string; profile: { username: string; displayName: string } | null };
-      addressee: { id: string; profile: { username: string; displayName: string } | null };
+      requester: {
+        id: string;
+        profile: { username: string; displayName: string; avatarMediaId?: string | null } | null;
+      };
+      addressee: {
+        id: string;
+        profile: { username: string; displayName: string; avatarMediaId?: string | null } | null;
+      };
     },
     viewerId: string,
   ) {
@@ -228,13 +395,13 @@ export class ConnectionService {
         id: connection.requester.id,
         username: connection.requester.profile?.username ?? 'member',
         displayName: connection.requester.profile?.displayName ?? 'Member',
-        avatar: null,
+        avatar: this.media.serializeMedia(connection.requester.profile?.avatarMediaId),
       },
       addressee: {
         id: connection.addressee.id,
         username: connection.addressee.profile?.username ?? 'member',
         displayName: connection.addressee.profile?.displayName ?? 'Member',
-        avatar: null,
+        avatar: this.media.serializeMedia(connection.addressee.profile?.avatarMediaId),
       },
       createdAt: connection.createdAt.toISOString(),
       respondedAt: connection.respondedAt?.toISOString() ?? null,

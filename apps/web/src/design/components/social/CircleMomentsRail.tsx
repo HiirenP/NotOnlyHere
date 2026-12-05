@@ -1,15 +1,19 @@
 'use client';
 
 import { Plus } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import type { CircleDirectoryResponse } from '@notonlyhere/contracts';
-import { circleSummaryToGroup } from '@/design/api/mappers';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ConnectionItem, ProfileResponse } from '@notonlyhere/contracts';
+import { cachedGet } from '@/design/api/cached-fetch';
 import { DesignLink } from '@/design/navigation';
 import type { CircleHighlight } from '@/design/data/mock';
-import { circleHighlights, images } from '@/design/data/mock';
+import { images } from '@/design/data/mock';
+
+const STORY_BACKDROPS = [images.story1, images.story2, images.story3, images.story4, images.story5];
+const AVATAR_FALLBACKS = [images.avatar1, images.avatar2, images.avatar3, images.avatar4, images.avatar5];
+const PAGE_SIZE = 8;
 
 function StoryCard({ item }: { item: CircleHighlight }) {
-  const href = item.circleId ? `/app/circles/${item.circleId}` : '/app/circles';
+  const href = item.username ? `/app/profile/${item.username}` : item.circleId ? `/app/circles/${item.circleId}` : '/app/circles';
 
   if (item.isYours) {
     return (
@@ -41,40 +45,104 @@ function StoryCard({ item }: { item: CircleHighlight }) {
   );
 }
 
+type FriendMoment = {
+  userId: string;
+  username: string;
+  displayName: string;
+  avatarUrl: string | null;
+};
+
 export function CircleMomentsRail() {
-  const [highlights, setHighlights] = useState<CircleHighlight[]>(circleHighlights);
+  const [friends, setFriends] = useState<FriendMoment[]>([]);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [loaded, setLoaded] = useState(false);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const sentinelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    fetch('/api/circles')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data: CircleDirectoryResponse | null) => {
-        if (!data?.items?.length) return;
-        const joined = data.items.filter((c) => c.viewer.isMember).slice(0, 5);
-        if (!joined.length) return;
-        const stories: CircleHighlight[] = [
-          { id: 'yours', name: 'Share', thumb: images.avatar1, hasNew: false, isYours: true },
-          ...joined.map((circle, i) => {
-            const group = circleSummaryToGroup(circle);
-            return {
-              id: circle.id,
-              circleId: circle.id,
-              name: circle.name,
-              thumb: group.thumb,
-              storyImage: group.cover,
-              hasNew: i < 2,
-            };
-          }),
-        ];
-        setHighlights(stories);
-      });
+    let cancelled = false;
+
+    async function loadFriends() {
+      const [connections, me] = await Promise.all([
+        cachedGet<ConnectionItem[]>('/api/connections', { fallback: [] }),
+        cachedGet<ProfileResponse>('/api/profile/me'),
+      ]);
+      if (cancelled) return;
+
+      const myId = me?.userId;
+      const peers = (connections ?? [])
+        .filter((c) => c.status === 'ACCEPTED')
+        .map((c) => {
+          const other = myId && c.requester.id === myId ? c.addressee : c.requester;
+          if (myId && other.id === myId) return null;
+          return {
+            userId: other.id,
+            username: other.username,
+            displayName: other.displayName,
+            avatarUrl: other.avatar?.url ?? null,
+          } satisfies FriendMoment;
+        })
+        .filter((p): p is FriendMoment => Boolean(p));
+
+      setFriends(peers);
+      setLoaded(true);
+    }
+
+    void loadFriends();
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  const loadMore = useCallback(() => {
+    setVisibleCount((count) => Math.min(count + PAGE_SIZE, friends.length));
+  }, [friends.length]);
+
+  useEffect(() => {
+    const root = scrollerRef.current;
+    const sentinel = sentinelRef.current;
+    if (!root || !sentinel || !loaded) return;
+    if (visibleCount >= friends.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) loadMore();
+      },
+      { root, rootMargin: '80px', threshold: 0.1 },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [friends.length, loadMore, loaded, visibleCount]);
+
+  const createCard: CircleHighlight = { id: 'yours', name: 'Share', thumb: images.avatar1, hasNew: false, isYours: true };
+  const visibleFriends = friends.slice(0, visibleCount);
+  const highlights: CircleHighlight[] = [
+    createCard,
+    ...visibleFriends.map((friend, index) => ({
+      id: friend.userId,
+      name: friend.displayName.split(' ')[0] || friend.displayName,
+      username: friend.username,
+      thumb: friend.avatarUrl || AVATAR_FALLBACKS[index % AVATAR_FALLBACKS.length],
+      storyImage: friend.avatarUrl || STORY_BACKDROPS[index % STORY_BACKDROPS.length],
+      hasNew: index < 3,
+    })),
+  ];
 
   return (
     <div className="mb-4">
-      <div className="flex gap-2.5 overflow-x-auto pb-1 scrollbar-hide">
+      <div ref={scrollerRef} className="flex gap-2.5 overflow-x-auto pb-1 scrollbar-hide">
         {highlights.map((item) => (
           <StoryCard key={item.id} item={item} />
         ))}
+        {loaded && friends.length === 0 ? (
+          <DesignLink
+            href="/app/connections"
+            className="relative shrink-0 w-[100px] h-[160px] rounded-lg overflow-hidden bg-[#f5f6f8] border border-[#e8eaed] flex items-center justify-center p-3 text-center"
+          >
+            <span className="text-[11px] font-semibold text-[#676a79] leading-tight">Find friends to see moments</span>
+          </DesignLink>
+        ) : null}
+        {visibleCount < friends.length ? <div ref={sentinelRef} className="shrink-0 w-4 h-[160px]" aria-hidden /> : null}
       </div>
     </div>
   );

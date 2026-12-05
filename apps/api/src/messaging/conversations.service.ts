@@ -25,10 +25,15 @@ export class ConversationsService {
       orderBy: { conversation: { lastMessageAt: 'desc' } },
     });
 
-    return rows.map((row) => {
+    const unreadCounts = await Promise.all(
+      rows.map((row) => this.countUnread(row.conversationId, userId, row.lastReadAt ?? row.joinedAt)),
+    );
+
+    return rows.map((row, index) => {
       const other = row.conversation.participants.find((p) => p.userId !== userId);
       return {
         id: row.conversationId,
+        unreadCount: unreadCounts[index],
         otherUser: other
           ? {
               id: other.userId,
@@ -48,11 +53,46 @@ export class ConversationsService {
     });
   }
 
+  private countUnread(conversationId: string, userId: string, since: Date) {
+    return this.prisma.message.count({
+      where: {
+        conversationId,
+        status: 'ACTIVE',
+        createdAt: { gt: since },
+        senderUserId: { not: userId },
+      },
+    });
+  }
+
+  async unreadTotal(userId: string) {
+    const rows = await this.prisma.conversationParticipant.findMany({
+      where: { userId, leftAt: null },
+      select: { conversationId: true, lastReadAt: true, joinedAt: true },
+    });
+    const counts = await Promise.all(
+      rows.map((row) => this.countUnread(row.conversationId, userId, row.lastReadAt ?? row.joinedAt)),
+    );
+    return { unreadCount: counts.reduce((sum, n) => sum + n, 0) };
+  }
+
+  async markRead(conversationId: string, userId: string) {
+    await this.policy.assertParticipant(conversationId, userId);
+    await this.prisma.conversationParticipant.update({
+      where: { conversationId_userId: { conversationId, userId } },
+      data: { lastReadAt: new Date() },
+    });
+    return { ok: true };
+  }
+
   async createOrGet(userId: string, otherUserId: string) {
     await this.policy.assertCanMessage(userId, otherUserId);
     const pairKey = buildPairKey(userId, otherUserId);
     const existing = await this.prisma.conversation.findUnique({ where: { pairKey } });
     if (existing) {
+      await this.prisma.conversationParticipant.updateMany({
+        where: { conversationId: existing.id, userId, leftAt: { not: null } },
+        data: { leftAt: null, joinedAt: new Date() },
+      });
       await this.policy.assertParticipant(existing.id, userId);
       return { id: existing.id, created: false };
     }
@@ -71,6 +111,15 @@ export class ConversationsService {
     });
 
     return { id: conversation.id, created: true };
+  }
+
+  async leave(conversationId: string, userId: string) {
+    await this.policy.assertParticipant(conversationId, userId);
+    await this.prisma.conversationParticipant.update({
+      where: { conversationId_userId: { conversationId, userId } },
+      data: { leftAt: new Date() },
+    });
+    return { ok: true };
   }
 
   async get(conversationId: string, userId: string) {

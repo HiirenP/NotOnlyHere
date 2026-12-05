@@ -147,7 +147,7 @@ export class ProfilesService {
   }
 
   private async buildProfileResponse(
-    user: { id: string; createdAt: Date },
+    user: { id: string; createdAt: Date; isFoundingMember?: boolean },
     profile: {
       userId: string;
       username: string;
@@ -159,9 +159,18 @@ export class ProfilesService {
     },
     viewerId: string,
   ): Promise<ProfileResponse> {
-    const [connectionCount, viewer] = await Promise.all([
+    const [connectionCount, viewer, supportGiven, kindResponses, circlesJoined] = await Promise.all([
       this.connections.countAcceptedConnections(profile.userId),
       this.connections.getConnectionContext(viewerId, profile.userId),
+      this.prisma.postReaction.count({
+        where: { userId: profile.userId, kind: 'SUPPORT' },
+      }),
+      this.prisma.comment.count({
+        where: { authorUserId: profile.userId, status: 'ACTIVE', deletedAt: null },
+      }),
+      this.prisma.circleMember.count({
+        where: { userId: profile.userId, status: 'ACTIVE' },
+      }),
     ]);
 
     return {
@@ -173,7 +182,11 @@ export class ProfilesService {
       avatar: this.media.serializeMedia(profile.avatarMediaId),
       cover: this.media.serializeMedia(profile.coverMediaId),
       connectionCount,
+      supportGiven,
+      kindResponses,
+      circlesJoined,
       version: profile.version,
+      foundingMember: Boolean(user.isFoundingMember),
       viewer: {
         isSelf: viewerId === profile.userId,
         ...viewer,

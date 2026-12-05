@@ -3,6 +3,7 @@
 import type { AccountResponse } from '@notonlyhere/contracts';
 import {
   Bell,
+  Bookmark,
   Calendar,
   ChevronDown,
   Circle,
@@ -20,6 +21,7 @@ import {
   Sparkles,
   Sun,
   User,
+  UserPlus,
   Users,
   Video,
 } from 'lucide-react';
@@ -28,19 +30,35 @@ import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { AppLink } from '@/components/AppLink';
 import { iconColors, type IconColor } from '@/design/components/template';
+import { cachedGet, prefetchGet } from '@/design/api/cached-fetch';
 import { FeedRightRail } from '@/design/components/social';
+import { FoundingMemberBadge } from '@/design/components/social/FoundingMemberBadge';
 import { DesignNavLink } from '@/design/navigation';
 
-const sidebarNavBase: { href: string; label: string; icon: typeof Home; color: IconColor; badgeKey?: 'messages' | 'notifications' }[] = [
+function BrandLogo({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
+  const box =
+    size === 'lg' ? 'w-16 h-16 rounded-2xl' : size === 'sm' ? 'w-8 h-8 rounded-lg' : 'w-10 h-10 rounded-xl';
+
+  return (
+    <div className={`${box} overflow-hidden shrink-0 shadow-[0_1px_3px_rgba(0,0,0,0.08)]`}>
+      <img src="/favicon.png" alt="NotOnlyHere" className="w-full h-full object-cover scale-[1.95] object-center" />
+    </div>
+  );
+}
+
+const sidebarNavBase: { href: string; label: string; icon: typeof Home; color: IconColor; badgeKey?: 'messages' | 'notifications' | 'connections' }[] = [
   { href: '/app/feed', label: 'Feed', icon: Home, color: 'blue' },
   { href: '/app/profile', label: 'My profile', icon: User, color: 'purple' },
   { href: '/app/circles', label: 'Circles', icon: Circle, color: 'teal' },
   { href: '/app/messages', label: 'Messages', icon: MessageCircle, color: 'green', badgeKey: 'messages' },
   { href: '/app/notifications', label: 'Notifications', icon: Bell, color: 'orange', badgeKey: 'notifications' },
+  { href: '/app/connections', label: 'Connections', icon: Users, color: 'green', badgeKey: 'connections' },
+  { href: '/app/saved', label: 'Saved', icon: Bookmark, color: 'yellow' },
   { href: '/app/ava', label: 'Ava', icon: Sparkles, color: 'pink' },
   { href: '/app/events', label: 'Events', icon: Calendar, color: 'red' },
   { href: '/app/resources', label: 'Resources', icon: Video, color: 'yellow' },
   { href: '/app/explore', label: 'Explore', icon: Compass, color: 'blue' },
+  { href: '/app/invite', label: 'Invite people', icon: UserPlus, color: 'green' },
 ];
 
 const headerNav = [
@@ -54,6 +72,7 @@ const adminNav = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { href: '/admin/analytics', label: 'Analytics', icon: Compass },
   { href: '/admin/users', label: 'Users', icon: Users },
+  { href: '/admin/roles', label: 'Roles & permissions', icon: Shield },
   { href: '/admin/circles', label: 'Circles', icon: Circle },
   { href: '/admin/safety', label: 'Safety alerts', icon: Shield, badge: 3 },
   { href: '/admin/content', label: 'Content', icon: Video },
@@ -78,13 +97,7 @@ function MemberTopHeader({ account, unreadNotifications }: { account: AccountRes
     <header className="sticky top-0 z-50 bg-white border-b border-[#e8eaed] shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
       <div className="max-w-[1320px] mx-auto px-4 h-[70px] flex items-center gap-3 lg:gap-5">
         <AppLink href="/app/feed" className="shrink-0">
-          <div className="w-10 h-10 rounded-lg bg-[#0f6fec] flex items-center justify-center">
-            <img
-              src="https://static.readdy.ai/image/625b665eabd64e8e26dc00b3dfd3bc8f/0f7f3e340b64adaf58909c4de1c45074.png"
-              alt="NotOnlyHere"
-              className="h-6 brightness-0 invert"
-            />
-          </div>
+          <BrandLogo />
         </AppLink>
 
         <div className="hidden md:flex flex-1 max-w-md relative">
@@ -147,46 +160,71 @@ function MemberTopHeader({ account, unreadNotifications }: { account: AccountRes
   );
 }
 
+type SidebarProfile = {
+  bio: string | null;
+  avatarUrl: string | null;
+  coverUrl: string | null;
+  title: string;
+};
+
 function MemberLeftSidebar({
   account,
   badges,
   stats,
+  profile,
 }: {
   account: AccountResponse;
-  badges: { messages: number; notifications: number };
-  stats: { posts: number; connections: number; circles: number };
+  badges: { messages: number; notifications: number; connections: number };
+  stats: { supportGiven: number; kindResponses: number; circlesJoined: number };
+  profile: SidebarProfile;
 }) {
   const profileHref = `/app/profile/${account.username}`;
   const initials = userInitials(account.displayName);
+  const foundingMember = Boolean(account.foundingMember);
 
   return (
     <aside className="hidden lg:block w-[300px] shrink-0 space-y-4">
       <div className="bg-white border border-[#e8eaed] rounded-lg overflow-hidden shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
-        <div className="h-24 bg-gradient-to-br from-[#0f6fec]/20 to-[#6610f2]/20" />
+        <div
+          className="h-24 bg-cover bg-center bg-gradient-to-br from-[#0f6fec]/20 to-[#6610f2]/20"
+          style={profile.coverUrl ? { backgroundImage: `url(${profile.coverUrl})` } : undefined}
+        />
         <div className="px-4 pb-4 -mt-8 relative z-10">
           <DesignNavLink href={profileHref}>
-            <div className="w-16 h-16 rounded-lg border-[3px] border-white shadow-sm bg-[#0f6fec]/15 text-[#0f6fec] flex items-center justify-center font-bold text-lg">
-              {initials}
-            </div>
+            {profile.avatarUrl ? (
+              <img
+                src={profile.avatarUrl}
+                alt=""
+                className="w-16 h-16 rounded-lg border-[3px] border-white object-cover object-[center_20%] shadow-sm bg-white"
+              />
+            ) : (
+              <div className="w-16 h-16 rounded-lg border-[3px] border-white shadow-sm bg-[#0f6fec]/15 text-[#0f6fec] flex items-center justify-center font-bold text-lg">
+                {initials}
+              </div>
+            )}
           </DesignNavLink>
           <DesignNavLink href={profileHref} className="block mt-2">
-            <h3 className="text-base font-bold text-[#14191e] hover:text-[#0f6fec] transition-colors">{account.displayName}</h3>
+            <span className="flex items-center gap-1.5">
+              <h3 className="text-base font-bold text-[#14191e] hover:text-[#0f6fec] transition-colors">{account.displayName}</h3>
+              {foundingMember && <FoundingMemberBadge compact />}
+            </span>
           </DesignNavLink>
-          <p className="text-xs text-[#676a79] mt-0.5">@{account.username}</p>
+          <p className="text-xs text-[#676a79] mt-0.5">{profile.title}</p>
+          {profile.bio ? <p className="text-xs text-[#676a79] mt-2 leading-relaxed line-clamp-2">{profile.bio}</p> : null}
           <div className="flex items-center justify-between mt-4 pt-3 border-t border-[#e8eaed] text-center">
-            <div className="flex-1">
-              <p className="text-sm font-bold text-[#14191e]">{stats.posts}</p>
-              <p className="text-[10px] text-[#676a79] font-medium">Posts</p>
+            <div className="flex-1 px-0.5">
+              <p className="text-sm font-bold text-[#14191e]">{stats.supportGiven}</p>
+              <p className="text-[10px] text-[#676a79] font-medium leading-tight">Support<br />Given</p>
             </div>
             <div className="w-px h-8 bg-[#e8eaed]" />
-            <div className="flex-1">
-              <p className="text-sm font-bold text-[#14191e]">{stats.connections}</p>
-              <p className="text-[10px] text-[#676a79] font-medium">Connections</p>
+            <div className="flex-1 px-0.5">
+              <p className="text-sm font-bold text-[#14191e]">{stats.kindResponses}</p>
+              <p className="text-[10px] text-[#676a79] font-medium leading-tight">Kind<br />Responses</p>
             </div>
             <div className="w-px h-8 bg-[#e8eaed]" />
-            <div className="flex-1">
-              <p className="text-sm font-bold text-[#14191e]">{stats.circles}</p>
-              <p className="text-[10px] text-[#676a79] font-medium">Circles</p>
+            <div className="flex-1 px-0.5">
+              <p className="text-sm font-bold text-[#14191e]">{stats.circlesJoined}</p>
+              <p className="text-[10px] text-[#676a79] font-medium leading-tight">Circles<br />Joined</p>
             </div>
           </div>
         </div>
@@ -223,6 +261,9 @@ function MemberLeftSidebar({
           <DesignNavLink href="/app/settings" className="flex items-center gap-2 text-sm font-semibold text-[#676a79] hover:text-[#14191e] px-1 py-1">
             <Settings size={16} /> Settings
           </DesignNavLink>
+          <AppLink href="/api/auth/logout" className="flex items-center gap-2 text-sm font-semibold text-[#d6293e] hover:text-[#b82235] px-1 py-1">
+            <LogOut size={16} /> Log out
+          </AppLink>
         </div>
       </div>
 
@@ -256,35 +297,108 @@ export function MemberShell({ children, account, showRightRail = false, fullWidt
   const normalizedPath = pathname.replace(/^\/_ingress/, '') || '/';
   const isFeed = normalizedPath.includes('/feed');
   const profileHref = `/app/profile/${account.username}`;
-  const [badges, setBadges] = useState({ messages: 0, notifications: 0 });
-  const [stats, setStats] = useState({ posts: 0, connections: 0, circles: 0 });
+  const [badges, setBadges] = useState({ messages: 0, notifications: 0, connections: 0 });
+  const [stats, setStats] = useState({ supportGiven: 0, kindResponses: 0, circlesJoined: 0 });
+  const [profile, setProfile] = useState<SidebarProfile>({
+    bio: null,
+    avatarUrl: null,
+    coverUrl: null,
+    title: 'Community member at NotOnlyHere',
+  });
 
   useEffect(() => {
-    Promise.all([
-      fetch('/api/notifications').then((r) => (r.ok ? r.json() : null)),
-      fetch('/api/conversations').then((r) => (r.ok ? r.json() : [])),
-      fetch('/api/profile/me').then((r) => (r.ok ? r.json() : null)),
-      fetch(`/api/profiles/${encodeURIComponent(account.username)}/posts`).then((r) => (r.ok ? r.json() : null)),
-      fetch('/api/circles').then((r) => (r.ok ? r.json() : null)),
-    ]).then(([notifs, convs, profile, postsData, circlesData]) => {
+    // Warm shared caches once — child rails reuse these via cachedGet.
+    prefetchGet('/api/feed?mode=CHRONOLOGICAL');
+    prefetchGet('/api/connections/welcome');
+
+    void Promise.all([
+      cachedGet<{ unreadCount?: number }>('/api/notifications/unread-count'),
+      cachedGet<{ unreadCount?: number }>('/api/conversations/unread-count'),
+      cachedGet<unknown[]>('/api/connections', { fallback: [] }),
+      cachedGet<{
+        supportGiven?: number;
+        kindResponses?: number;
+        circlesJoined?: number;
+        bio?: string | null;
+        avatar?: { url?: string } | null;
+        cover?: { url?: string } | null;
+      }>('/api/profile/me'),
+      cachedGet<{ items?: { viewer: { isMember: boolean }; name: string }[] }>('/api/circles'),
+    ]).then(([notifs, convs, connections, profileData, circlesData]) => {
+      const pendingIncoming = Array.isArray(connections)
+        ? connections.filter((c: { status?: string; direction?: string }) => c.status === 'PENDING' && c.direction === 'incoming').length
+        : 0;
+      const joined = Array.isArray(circlesData?.items)
+        ? circlesData.items.filter((c) => c.viewer.isMember)
+        : [];
       setBadges({
         notifications: notifs?.unreadCount ?? 0,
-        messages: Array.isArray(convs) ? convs.length : 0,
+        messages: convs?.unreadCount ?? 0,
+        connections: pendingIncoming,
       });
       setStats({
-        posts: postsData?.items?.length ?? 0,
-        connections: profile?.connectionCount ?? 0,
-        circles: circlesData?.items?.filter((c: { viewer: { isMember: boolean } }) => c.viewer.isMember).length ?? 0,
+        supportGiven: profileData?.supportGiven ?? 0,
+        kindResponses: profileData?.kindResponses ?? 0,
+        circlesJoined: profileData?.circlesJoined ?? joined.length,
       });
-    }).catch(() => undefined);
+      const firstCircle = joined[0]?.name;
+      setProfile({
+        bio: profileData?.bio ?? null,
+        avatarUrl: profileData?.avatar?.url ?? null,
+        coverUrl: profileData?.cover?.url ?? null,
+        title: firstCircle ? `Member of ${firstCircle}` : 'Community member at NotOnlyHere',
+      });
+    });
   }, [account.username]);
+
+  // Messages / notifications / connections screens broadcast live badge totals.
+  useEffect(() => {
+    const onMessages = (event: Event) => {
+      const total = (event as CustomEvent<number>).detail;
+      if (typeof total === 'number') setBadges((current) => ({ ...current, messages: total }));
+    };
+    const onNotifications = (event: Event) => {
+      const total = (event as CustomEvent<number>).detail;
+      if (typeof total === 'number') setBadges((current) => ({ ...current, notifications: total }));
+    };
+    const onConnections = (event: Event) => {
+      const total = (event as CustomEvent<number>).detail;
+      if (typeof total === 'number') setBadges((current) => ({ ...current, connections: total }));
+    };
+    window.addEventListener('noh:messages-unread', onMessages);
+    window.addEventListener('noh:notifications-unread', onNotifications);
+    window.addEventListener('noh:connections-pending', onConnections);
+    const poll = window.setInterval(() => {
+      void Promise.all([
+        cachedGet<{ unreadCount?: number }>('/api/notifications/unread-count', { force: true }),
+        cachedGet<unknown[]>('/api/connections', { force: true, fallback: [] }),
+      ]).then(([notifs, connections]) => {
+        setBadges((current) => {
+          const next = { ...current };
+          if (typeof notifs?.unreadCount === 'number') next.notifications = notifs.unreadCount;
+          if (Array.isArray(connections)) {
+            next.connections = connections.filter(
+              (c: { status?: string; direction?: string }) => c.status === 'PENDING' && c.direction === 'incoming',
+            ).length;
+          }
+          return next;
+        });
+      });
+    }, 120000);
+    return () => {
+      window.removeEventListener('noh:messages-unread', onMessages);
+      window.removeEventListener('noh:notifications-unread', onNotifications);
+      window.removeEventListener('noh:connections-pending', onConnections);
+      window.clearInterval(poll);
+    };
+  }, []);
 
   return (
     <div className="min-h-screen bg-[#eff2f6] font-ui">
       <MemberTopHeader account={account} unreadNotifications={badges.notifications} />
 
       <div className="max-w-[1320px] mx-auto flex gap-4 px-4 py-4 pb-24 lg:pb-6">
-        <MemberLeftSidebar account={account} badges={badges} stats={stats} />
+        <MemberLeftSidebar account={account} badges={badges} stats={stats} profile={profile} />
 
         <div className="flex-1 flex min-w-0 gap-4">
           <div className={`flex-1 min-w-0 ${fullWidth ? '' : 'max-w-[680px]'} mx-auto`}>
@@ -344,11 +458,19 @@ export function AdminShell({
     <div className="min-h-screen bg-[#f0f2f5] font-ui flex">
       <aside className="hidden lg:flex w-[260px] flex-col bg-white border-r border-[#e8eaed] shrink-0 sticky top-0 h-screen">
         <div className="p-5 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0f6fec] to-[#6610f2] flex items-center justify-center">
-            <span className="text-white font-bold text-sm">NH</span>
-          </div>
+          <BrandLogo />
           <div>
-            <h2 className="text-base font-bold text-[#14191e]">NotOnlyHere</h2>
+            <h2
+              className="text-base font-bold"
+              style={{
+                background: 'linear-gradient(135deg, #2563EB 0%, #3B82F6 35%, #06B6D4 100%)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                backgroundClip: 'text',
+              }}
+            >
+              NotOnlyHere
+            </h2>
             <p className="text-[10px] text-[#a1a5b3] font-semibold uppercase tracking-wide">Admin panel</p>
           </div>
         </div>

@@ -1,13 +1,10 @@
-import { cookies } from 'next/headers';
-import { NextResponse } from 'next/server';
-import { proxyToApi } from '@/lib/api-server';
+import { forwardToApi } from '@/lib/bff';
 
 export async function GET(request: Request) {
-  const cookieStore = await cookies();
-  const url = new URL(request.url);
-  const query = url.searchParams.toString();
-  const response = await proxyToApi(`/api/v1/events${query ? `?${query}` : ''}`, {
-    cookieHeader: cookieStore.toString(),
-  });
-  return new NextResponse(await response.text(), { status: response.status });
+  return forwardToApi(request, '/events', { withQuery: true });
+}
+
+/** Staff-only on the API (`event.write`); non-staff receive the API's 403 unchanged. */
+export async function POST(request: Request) {
+  return forwardToApi(request, '/events');
 }

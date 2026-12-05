@@ -7,7 +7,10 @@ export async function proxyToApi(
   const { cookieHeader, ...rest } = init;
   const headers = new Headers(rest.headers);
   if (cookieHeader) headers.set('cookie', cookieHeader);
-  if (!headers.has('content-type') && rest.body) {
+  const isBinary =
+    typeof Buffer !== 'undefined' &&
+    (Buffer.isBuffer(rest.body) || rest.body instanceof Uint8Array);
+  if (!headers.has('content-type') && rest.body && !isBinary) {
     headers.set('content-type', 'application/json');
   }
 

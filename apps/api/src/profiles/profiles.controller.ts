@@ -5,13 +5,16 @@ import {
   Delete,
   ForbiddenException,
   Get,
+  Headers,
   Param,
   Patch,
   Post,
+  Put,
   Req,
   Res,
   UseGuards,
 } from '@nestjs/common';
+import type { MediaPurpose } from '@prisma/client';
 import type { Request, Response } from 'express';
 import { AuthGuard } from '../auth/auth.guard';
 import { ActivityService } from '../activity/activity.service';
@@ -89,6 +92,11 @@ export class ConnectionsController {
     return this.connections.listConnections(req.user.id);
   }
 
+  @Get('welcome')
+  listWelcome(@Req() req: Request & { user: { id: string } }) {
+    return this.connections.listPeopleToWelcome(req.user.id, 3);
+  }
+
   @Post('requests')
   createRequest(
     @Req() req: Request & { user: { id: string } },
@@ -131,7 +139,7 @@ export class BlocksController {
   async create(@Req() req: Request & { user: { id: string } }, @Body() body: { userId?: string; username?: string }) {
     const target = await this.blocks.resolveTargetUser(body);
     await this.blocks.blockUser(req.user.id, target.id);
-    return { ok: true };
+    return { ok: true, userId: target.id };
   }
 
   @Delete(':userId')
@@ -149,9 +157,38 @@ export class MediaController {
   @UseGuards(AuthGuard)
   createUpload(
     @Req() req: Request & { user: { id: string } },
-    @Body() body: { purpose: 'AVATAR' | 'PROFILE_COVER'; declaredMime: string; byteSize: number },
+    @Body() body: { purpose: MediaPurpose; declaredMime: string; byteSize: number },
   ) {
     return this.media.createUploadIntent(req.user.id, body.purpose, body.declaredMime, body.byteSize);
+  }
+
+  @Put(':id/binary')
+  @UseGuards(AuthGuard)
+  async putBinary(
+    @Req() req: Request & { user: { id: string }; body?: Buffer },
+    @Param('id') id: string,
+    @Headers('x-upload-token') uploadToken: string,
+    @Headers('content-type') contentType: string | undefined,
+    @Res() res: Response,
+  ) {
+    let bytes: Buffer;
+    if (Buffer.isBuffer(req.body)) {
+      bytes = req.body;
+    } else {
+      const chunks: Buffer[] = [];
+      for await (const chunk of req) {
+        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+      }
+      bytes = Buffer.concat(chunks);
+    }
+    const result = await this.media.putBinary(
+      id,
+      req.user.id,
+      uploadToken,
+      bytes,
+      contentType?.split(';')[0],
+    );
+    res.status(200).json(result);
   }
 
   @Post(':id/complete')
@@ -171,9 +208,9 @@ export class MediaController {
     @Param('id') id: string,
     @Res() res: Response,
   ) {
-    await this.media.getReadableAsset(id, req.user.id);
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="100%" height="100%" fill="#e8eaed"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#676a79" font-family="monospace" font-size="18">Media ${id.slice(0, 8)}</text></svg>`;
-    res.setHeader('content-type', 'image/svg+xml');
-    res.send(svg);
+    const file = await this.media.openReadableFile(id, req.user.id);
+    res.setHeader('content-type', file.mime);
+    if (file.byteSize != null) res.setHeader('content-length', String(file.byteSize));
+    file.stream.pipe(res);
   }
 }
