@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Anton, IBM_Plex_Mono, Inter } from 'next/font/google';
+import { AnalyticsBeacon } from '@/components/AnalyticsBeacon';
 import { PathPrefixProvider } from '@/components/PathPrefixProvider';
 import { getIngressPrefix } from '@/lib/ingress.server';
 import './globals.css';
@@ -19,7 +20,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en">
       <body className={`${display.variable} ${mono.variable} ${inter.variable} font-mono bg-background-50 text-foreground-950`}>
-        <PathPrefixProvider prefix={pathPrefix}>{children}</PathPrefixProvider>
+        <PathPrefixProvider prefix={pathPrefix}>
+          <AnalyticsBeacon />
+          {children}
+        </PathPrefixProvider>
       </body>
     </html>
   );

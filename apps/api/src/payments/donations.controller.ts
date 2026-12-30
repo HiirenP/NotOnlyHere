@@ -37,7 +37,23 @@ export class AdminDonationsController {
 
   @Get()
   @AdminPermission('donation.read')
-  list(@Query('cursor') cursor?: string, @Query('limit') limit?: string) {
-    return this.donations.listForAdmin({ cursor, limit: limit ? Number(limit) : undefined });
+  list(
+    @Query('cursor') cursor?: string,
+    @Query('limit') limit?: string,
+    @Query('status') status?: string,
+  ) {
+    return this.donations.listForAdmin({ cursor, limit: limit ? Number(limit) : undefined, status });
+  }
+
+  @Get(':id')
+  @AdminPermission('donation.read')
+  get(@Param('id') id: string) {
+    return this.donations.getForAdmin(id);
+  }
+
+  @Post(':id/refund')
+  @AdminPermission('donation.read')
+  refund(@Req() req: Request & { user: { id: string } }, @Param('id') id: string) {
+    return this.donations.refund(id, req.user.id);
   }
 }

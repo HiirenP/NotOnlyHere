@@ -12,6 +12,7 @@ export const designScreens: ScreenEntry[] = [
   { id: 'register', title: 'Register', path: '/design/auth/register', batch: '1 — Foundation', surface: 'auth', prdRefs: ['AUTH-01'] },
   { id: 'verify', title: 'Verify email', path: '/design/auth/verify-email', batch: '1 — Foundation', surface: 'auth', prdRefs: ['AUTH-03'] },
   { id: 'forgot', title: 'Forgot password', path: '/design/auth/forgot-password', batch: '1 — Foundation', surface: 'auth', prdRefs: ['AUTH-04'] },
+  { id: 'onboarding', title: 'Welcome onboarding', path: '/design/app/onboarding', batch: '1 — Foundation', surface: 'member', prdRefs: ['ONB-01'] },
   { id: 'feed', title: 'Feed', path: '/design/app/feed', batch: '2 — Community', surface: 'member', prdRefs: ['FEED-01'] },
   { id: 'composer', title: 'Post composer', path: '/design/app/composer', batch: '2 — Community', surface: 'member', prdRefs: ['FEED-02', 'ANON-01'] },
   { id: 'post', title: 'Post detail', path: '/design/app/post', batch: '2 — Community', surface: 'member', prdRefs: ['FEED-03'] },

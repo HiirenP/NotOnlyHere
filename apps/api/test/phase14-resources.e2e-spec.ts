@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { csrfToken } from './csrf';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 
@@ -75,19 +76,19 @@ describe('Phase 14 Resources (e2e)', () => {
 
   it('lists published member resources and hides paid body until entitled', async () => {
     const cookie = await login(app, 'demo@notonlyhere.local');
-    const list = await request(app.getHttpServer()).get('/api/v1/resources').set('Cookie', cookie);
+    const list = await request(app.getHttpServer()).get('/api/v1/resources').set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie));
     expect(list.status).toBe(200);
     expect(list.body.items.some((item: { slug: string }) => item.slug === 'grounding-basics')).toBe(true);
 
     const article = await request(app.getHttpServer())
       .get('/api/v1/resources/grounding-basics')
-      .set('Cookie', cookie);
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie));
     expect(article.status).toBe(200);
     expect(article.body.bodyPlain).toContain('Take a breath');
 
     const paid = await request(app.getHttpServer())
       .get('/api/v1/resources/deep-dive-workbook')
-      .set('Cookie', cookie);
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie));
     expect(paid.status).toBe(403);
   });
 
@@ -95,13 +96,13 @@ describe('Phase 14 Resources (e2e)', () => {
     const cookie = await login(app, 'demo@notonlyhere.local');
     const first = await request(app.getHttpServer())
       .put(`/api/v1/resources/${RESOURCE_ARTICLE_ID}/progress`)
-      .set('Cookie', cookie)
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie))
       .send({ progressPercent: 50 });
     expect(first.status).toBe(200);
 
     const second = await request(app.getHttpServer())
       .put(`/api/v1/resources/${RESOURCE_ARTICLE_ID}/progress`)
-      .set('Cookie', cookie)
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie))
       .send({ progressPercent: 100 });
     expect(second.body.progressPercent).toBe(100);
     expect(second.body.completedAt).toBeTruthy();
@@ -113,7 +114,7 @@ describe('Phase 14 Resources (e2e)', () => {
 
     const created = await request(app.getHttpServer())
       .post('/api/v1/resources')
-      .set('Cookie', adminCookie)
+      .set('Cookie', adminCookie).set('x-csrf-token', csrfToken(adminCookie))
       .send({
         title: 'New Member Article',
         summary: 'Created in tests',
@@ -126,7 +127,7 @@ describe('Phase 14 Resources (e2e)', () => {
 
     const denied = await request(app.getHttpServer())
       .post('/api/v1/resources')
-      .set('Cookie', memberCookie)
+      .set('Cookie', memberCookie).set('x-csrf-token', csrfToken(memberCookie))
       .send({
         title: 'Nope',
         summary: 'Nope',
@@ -141,7 +142,7 @@ describe('Phase 14 Resources (e2e)', () => {
     const adminCookie = await login(app, 'admin@notonlyhere.local');
     const response = await request(app.getHttpServer())
       .post('/api/v1/resources')
-      .set('Cookie', adminCookie)
+      .set('Cookie', adminCookie).set('x-csrf-token', csrfToken(adminCookie))
       .send({
         title: 'Public Article',
         summary: 'Should fail',

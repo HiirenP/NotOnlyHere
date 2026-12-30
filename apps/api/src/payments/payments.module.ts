@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AdminModule } from '../admin/admin.module';
+import { AuditService } from '../audit/audit.service';
 import { AuthModule } from '../auth/auth.module';
 import { AdminDonationsController, DonationsController } from './donations.controller';
 import { DonationsService } from './donations.service';
@@ -11,7 +12,7 @@ import { StripeWebhookService } from './stripe-webhook.service';
 @Module({
   imports: [AuthModule, AdminModule],
   controllers: [DonationsController, AdminDonationsController, StripeWebhookController],
-  providers: [DonationsService, PurchasesService, StripeCheckoutService, StripeWebhookService],
+  providers: [AuditService, DonationsService, PurchasesService, StripeCheckoutService, StripeWebhookService],
   exports: [PurchasesService, StripeWebhookService],
 })
 export class PaymentsModule {}

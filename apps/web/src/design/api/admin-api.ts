@@ -98,6 +98,138 @@ export type AnalyticsUsers = {
 export type AnalyticsEngagement = { range: { from: string; to: string }; totals: { eventKey: string; count: number }[] };
 export type AnalyticsFunnel = { name: string; steps: { key: string; label: string; count: number }[] };
 
+/** GET /admin/analytics/dashboard (AnalyticsService.getDashboardOverview) */
+export type DashboardPoint = { metricDate: string; value: number };
+export type DashboardBreakdownRow = { value: string; total: number; percent: number };
+export type AdminDashboardOverview = {
+  range: { from: string; to: string };
+  /** Keys: engagement, profile_views, impressions, reach, dau, mau, signups, organic_signups, paid_signups, churned */
+  totals: Record<string, number>;
+  latest: Record<string, DashboardPoint>;
+  series: Record<string, DashboardPoint[]>;
+  dimensions: {
+    device_share: DashboardBreakdownRow[];
+    location_share: DashboardBreakdownRow[];
+    age_share: DashboardBreakdownRow[];
+  };
+};
+
+/** Builds `from=&to=` query params for an N-day window ending now. */
+export function rangeQuery(days: number | string) {
+  const to = new Date();
+  const from = new Date(to.getTime() - Number(days) * 24 * 60 * 60 * 1000);
+  return `from=${encodeURIComponent(from.toISOString())}&to=${encodeURIComponent(to.toISOString())}`;
+}
+
+/** GET /admin/donations/:id (DonationsService.getForAdmin) */
+export type AdminDonationDetail = {
+  id: string;
+  publicId: string;
+  status: string;
+  frequency: string;
+  amountMinor: number;
+  currency: string;
+  donor: { id: string; email: string; displayName: string | null; username: string | null } | null;
+  stripeCustomerId: string | null;
+  stripeCheckoutSessionId: string | null;
+  stripePaymentIntentId: string | null;
+  stripeSubscriptionId: string | null;
+  startedAt: string | null;
+  succeededAt: string | null;
+  cancelledAt: string | null;
+  refundedAt: string | null;
+  createdAt: string;
+  payments: {
+    id: string;
+    stripeInvoiceId: string | null;
+    stripePaymentIntentId: string | null;
+    amountMinor: number;
+    currency: string;
+    status: string;
+    periodStart: string | null;
+    periodEnd: string | null;
+    paidAt: string | null;
+    refundedAt: string | null;
+    createdAt: string;
+  }[];
+};
+
+/** GET /events (EventsService.serializeEvent) */
+export type AdminEventItem = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  startsAt: string;
+  endsAt: string;
+  timeZone: string;
+  locationName: string | null;
+  status: string;
+  version: number;
+  createdAt: string;
+  counts: { going: number };
+};
+
+/** GET /resources (ResourcesService.serializeSummary) */
+export type AdminResourceItem = {
+  id: string;
+  slug: string;
+  kind: 'ARTICLE' | 'VIDEO' | 'WORKSHEET' | string;
+  access: 'MEMBER' | 'PAID_ONCE' | 'PUBLIC_FREE' | string;
+  title: string;
+  summary: string;
+  publishedAt: string | null;
+  viewer: { canAccess: boolean; progressPercent: number };
+};
+
+/** GET /admin/broadcasts (BroadcastsService.serializeSummary) */
+export type AdminBroadcastItem = {
+  id: string;
+  title: string;
+  body: string;
+  status: string;
+  recipientCount: number;
+  sentCount: number;
+  failedCount: number;
+  createdAt: string;
+  completedAt: string | null;
+};
+
+/** Migration admin endpoints */
+export type AdminMigrationRun = {
+  id: string;
+  sourceSystem: string;
+  dryRun: boolean;
+  status: string;
+  counts: unknown;
+  errorCode: string | null;
+  startedByUserId: string | null;
+  startedAt: string;
+  completedAt: string | null;
+};
+export type AdminMigrationReconciliation = {
+  latestRun: { id: string; sourceSystem: string; status: string; dryRun: boolean; startedAt: string; completedAt: string | null } | null;
+  totals: Record<string, Record<string, number>>;
+  pendingClaims: number;
+  reconciled?: boolean;
+};
+export type AdminReleaseReadiness = {
+  ready: boolean;
+  checks: { key: string; ok: boolean; detail: string }[];
+  migration: AdminMigrationReconciliation;
+};
+export type AdminLegacyRedirect = { id: string; sourcePath: string; targetPath: string; statusCode: number };
+
+/** POST /admin/anonymous-authors/:type/:id/reveal */
+export type AdminRevealedAuthor = {
+  type: 'post' | 'comment';
+  targetId: string;
+  userId: string;
+  email: string;
+  username: string | null;
+  displayName: string | null;
+};
+
 /* ---------- Fetch helpers ---------- */
 
 export class AdminApiError extends Error {

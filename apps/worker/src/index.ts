@@ -197,6 +197,10 @@ async function deliverNotificationEmail(payload: {
   const user = await prisma.user.findUnique({ where: { id: payload.recipientUserId } });
   if (!user) return;
 
+  const notification = payload.notificationId
+    ? await prisma.notification.findUnique({ where: { id: payload.notificationId } })
+    : null;
+
   const deduplicationKey = `email:${payload.notificationId}`;
   const existing = await prisma.emailDelivery.findUnique({ where: { deduplicationKey } });
   if (existing) return;
@@ -208,7 +212,7 @@ async function deliverNotificationEmail(payload: {
       recipientEmailHash: hashEmail(user.email),
       templateKey: payload.eventType,
       eventType: payload.eventType,
-      notificationId: payload.notificationId,
+      notificationId: notification?.id ?? null,
       status: 'SENT',
       deduplicationKey,
       sentAt: new Date(),
@@ -298,9 +302,16 @@ async function tick() {
       await processEvent(event.id, event.eventType, event.payload);
     } catch (error) {
       console.error(JSON.stringify({ level: 'error', message: 'event failed', eventId: event.id, error: String(error) }));
+      const attempts = event.attemptCount + 1;
       await prisma.outboxEvent.update({
         where: { id: event.id },
-        data: { status: 'PENDING', lockedAt: null, lockedBy: null, attemptCount: { increment: 1 } },
+        data: {
+          status: attempts >= 8 ? 'DEAD' : 'PENDING',
+          lastErrorCode: attempts >= 8 ? 'MAX_ATTEMPTS' : event.lastErrorCode,
+          lockedAt: null,
+          lockedBy: null,
+          attemptCount: { increment: 1 },
+        },
       });
     }
   }

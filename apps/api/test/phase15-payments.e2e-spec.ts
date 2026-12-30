@@ -4,6 +4,7 @@ import cookieParser from 'cookie-parser';
 import { randomUUID } from 'crypto';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { csrfToken } from './csrf';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { StripeWebhookService } from '../src/payments/stripe-webhook.service';
@@ -87,7 +88,7 @@ describe('Phase 15 Payments (e2e)', () => {
 
     const checkout = await request(app.getHttpServer())
       .post('/api/v1/donations/checkout-session')
-      .set('Cookie', cookie)
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie))
       .send({
         frequency: 'ONE_TIME',
         amountMinor: 1000,
@@ -121,7 +122,7 @@ describe('Phase 15 Payments (e2e)', () => {
     const cookie = await login(app, 'demo@notonlyhere.local');
     const response = await request(app.getHttpServer())
       .post('/api/v1/donations/checkout-session')
-      .set('Cookie', cookie)
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie))
       .send({
         frequency: 'ONE_TIME',
         amountMinor: 123,
@@ -135,7 +136,7 @@ describe('Phase 15 Payments (e2e)', () => {
     const cookie = await login(app, 'demo@notonlyhere.local');
     const checkout = await request(app.getHttpServer())
       .post('/api/v1/donations/checkout-session')
-      .set('Cookie', cookie)
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie))
       .send({
         frequency: 'MONTHLY',
         amountMinor: 2500,
@@ -161,12 +162,12 @@ describe('Phase 15 Payments (e2e)', () => {
 
     const locked = await request(app.getHttpServer())
       .get('/api/v1/resources/deep-dive-workbook')
-      .set('Cookie', cookie);
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie));
     expect(locked.status).toBe(403);
 
     const session = await request(app.getHttpServer())
       .post(`/api/v1/resources/${RESOURCE_PAID_ID}/purchase-session`)
-      .set('Cookie', cookie)
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie))
       .send({ idempotencyKey: randomUUID() });
     expect([200, 201]).toContain(session.status);
     expect(session.body.checkoutSessionId).toMatch(/^cs_/);
@@ -178,7 +179,7 @@ describe('Phase 15 Payments (e2e)', () => {
 
     const entitled = await request(app.getHttpServer())
       .get('/api/v1/resources/deep-dive-workbook')
-      .set('Cookie', cookie);
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie));
     expect(entitled.status).toBe(200);
     expect(entitled.body.bodyPlain).toContain('Paid content');
   });
@@ -189,14 +190,14 @@ describe('Phase 15 Payments (e2e)', () => {
 
     const allowed = await request(app.getHttpServer())
       .get('/api/v1/admin/donations')
-      .set('Cookie', adminCookie);
+      .set('Cookie', adminCookie).set('x-csrf-token', csrfToken(adminCookie));
     expect(allowed.status).toBe(200);
     expect(Array.isArray(allowed.body.items)).toBe(true);
     expect(allowed.body.items.length).toBeGreaterThan(0);
 
     const denied = await request(app.getHttpServer())
       .get('/api/v1/admin/donations')
-      .set('Cookie', memberCookie);
+      .set('Cookie', memberCookie).set('x-csrf-token', csrfToken(memberCookie));
     expect(denied.status).toBe(403);
   });
 });

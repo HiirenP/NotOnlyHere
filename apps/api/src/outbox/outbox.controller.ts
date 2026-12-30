@@ -1,14 +1,9 @@
-import { Controller, Post } from '@nestjs/common';
-import { randomUUID } from 'crypto';
-import { OutboxService } from './outbox.service';
+import { Controller, NotFoundException, Post } from '@nestjs/common';
 
 @Controller('internal/outbox')
 export class OutboxController {
-  constructor(private readonly outbox: OutboxService) {}
-
   @Post('noop')
-  async emitNoop() {
-    const event = await this.outbox.emitNoop(randomUUID(), 'phase0-walking-skeleton');
-    return { id: event.id, status: event.status };
+  emitNoop() {
+    throw new NotFoundException({ code: 'NOT_FOUND', message: 'Not found.' });
   }
 }

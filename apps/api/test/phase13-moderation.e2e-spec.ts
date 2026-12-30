@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { csrfToken } from './csrf';
 import { AppModule } from '../src/app.module';
 import { ModerationService } from '../src/moderation/moderation.service';
 import { PrismaService } from '../src/prisma/prisma.service';
@@ -38,7 +39,7 @@ describe('Phase 13 Moderation (e2e)', () => {
     const cookie = await login(app, 'demo@notonlyhere.local');
     const created = await request(app.getHttpServer())
       .post('/api/v1/posts')
-      .set('Cookie', cookie)
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie))
       .send({ body: 'I will hurt you if this continues.', visibility: 'MEMBERS' });
     expect([200, 201]).toContain(created.status);
 
@@ -53,7 +54,7 @@ describe('Phase 13 Moderation (e2e)', () => {
     const cookie = await login(app, 'demo@notonlyhere.local');
     const created = await request(app.getHttpServer())
       .post('/api/v1/posts')
-      .set('Cookie', cookie)
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie))
       .send({ body: 'This is harassment plain and simple.', visibility: 'MEMBERS' });
 
     const first = await moderation.evaluatePost(created.body.id);
@@ -67,19 +68,19 @@ describe('Phase 13 Moderation (e2e)', () => {
 
     const list = await request(app.getHttpServer())
       .get('/api/v1/admin/ai/flags')
-      .set('Cookie', adminCookie);
+      .set('Cookie', adminCookie).set('x-csrf-token', csrfToken(adminCookie));
     expect(list.status).toBe(200);
     expect(list.body.items.length).toBeGreaterThan(0);
 
     const denied = await request(app.getHttpServer())
       .get('/api/v1/admin/ai/flags')
-      .set('Cookie', memberCookie);
+      .set('Cookie', memberCookie).set('x-csrf-token', csrfToken(memberCookie));
     expect(denied.status).toBe(403);
 
     const flagId = list.body.items[0].id;
     const reviewed = await request(app.getHttpServer())
       .patch(`/api/v1/admin/ai/flags/${flagId}`)
-      .set('Cookie', adminCookie)
+      .set('Cookie', adminCookie).set('x-csrf-token', csrfToken(adminCookie))
       .send({ status: 'REVIEWED', resolutionNote: 'Reviewed by admin.' });
     expect(reviewed.status).toBe(200);
     expect(reviewed.body.status).toBe('REVIEWED');
@@ -89,7 +90,7 @@ describe('Phase 13 Moderation (e2e)', () => {
     const cookie = await login(app, 'demo@notonlyhere.local');
     const created = await request(app.getHttpServer())
       .post('/api/v1/posts')
-      .set('Cookie', cookie)
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie))
       .send({ body: 'I will hurt you again.', visibility: 'MEMBERS' });
 
     await prisma.post.update({

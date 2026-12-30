@@ -1,0 +1,148 @@
+{
+  "generatedAt": "2026-12-19T12:33:25.161Z",
+  "totals": {
+    "pass": 7,
+    "fail": 16,
+    "blocked": 0
+  },
+  "results": [
+    {
+      "id": "REG-LOGIN",
+      "name": "seed logins",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "REG-AUTH",
+      "name": "feed requires auth",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "REG-RBAC",
+      "name": "member cannot list admin users",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "REG-ONLYME",
+      "name": "ONLY_ME hidden from other member",
+      "status": "PASS",
+      "detail": "404"
+    },
+    {
+      "id": "REG-MEDIA-ONLYME",
+      "name": "ONLY_ME image hidden from other member",
+      "status": "FAIL",
+      "detail": "200"
+    },
+    {
+      "id": "REG-CIRCLE-CREATE",
+      "name": "create hidden circle",
+      "status": "PASS",
+      "detail": "201"
+    },
+    {
+      "id": "REG-CIRCLE-SEARCH",
+      "name": "hidden circle omitted from directory search",
+      "status": "FAIL",
+      "detail": ""
+    },
+    {
+      "id": "REG-CIRCLE-POST",
+      "name": "non-member cannot read circle post by id",
+      "status": "FAIL",
+      "detail": "200"
+    },
+    {
+      "id": "REG-CIRCLE-COMMENT",
+      "name": "non-member cannot comment on circle post",
+      "status": "FAIL",
+      "detail": "201"
+    },
+    {
+      "id": "REG-CIRCLE-FEEDSEARCH",
+      "name": "circle post omitted from global search for non-member",
+      "status": "FAIL",
+      "detail": ""
+    },
+    {
+      "id": "REG-ENUM",
+      "name": "invalid joinPolicy is 4xx",
+      "status": "FAIL",
+      "detail": "500"
+    },
+    {
+      "id": "REG-SEARCH-Q",
+      "name": "search without q is 4xx not 500",
+      "status": "FAIL",
+      "detail": "500"
+    },
+    {
+      "id": "REG-IDEM",
+      "name": "post idempotencyKey returns same id",
+      "status": "FAIL",
+      "detail": "f8fbd52f-30df-4e39-aa99-dda4aad4f4dd/2e869c59-bc40-4a61-848f-35930c945fdd"
+    },
+    {
+      "id": "REG-BOOKMARK-RACE",
+      "name": "concurrent bookmarks do not 500",
+      "status": "FAIL",
+      "detail": "500,200,200,200"
+    },
+    {
+      "id": "REG-PAID-DETAIL-PROGRESS",
+      "name": "paid detail includes numeric progressPercent",
+      "status": "FAIL",
+      "detail": "{\"canAccess\":true,\"requiresPurchase\":false}"
+    },
+    {
+      "id": "REG-PAID-PROGRESS",
+      "name": "entitled member can update paid resource progress",
+      "status": "FAIL",
+      "detail": "403"
+    },
+    {
+      "id": "REG-REFRESH",
+      "name": "session refresh endpoint exists",
+      "status": "FAIL",
+      "detail": "404"
+    },
+    {
+      "id": "REG-ANON-ONLYME-CMT",
+      "name": "author can comment on own anonymous ONLY_ME post",
+      "status": "FAIL",
+      "detail": "404"
+    },
+    {
+      "id": "REG-REPORT-ORACLE",
+      "name": "cannot report unseen ONLY_ME post",
+      "status": "FAIL",
+      "detail": "201"
+    },
+    {
+      "id": "REG-MISSING-EMAIL",
+      "name": "register missing email is 4xx",
+      "status": "FAIL",
+      "detail": "500"
+    },
+    {
+      "id": "REG-SEARCH-CURSOR",
+      "name": "invalid search cursor is 4xx",
+      "status": "FAIL",
+      "detail": "500"
+    },
+    {
+      "id": "REG-WELLNESS",
+      "name": "other member cannot read check-in",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "REG-DM-IDOR",
+      "name": "non-participant cannot read DM",
+      "status": "PASS",
+      "detail": "404"
+    }
+  ]
+}

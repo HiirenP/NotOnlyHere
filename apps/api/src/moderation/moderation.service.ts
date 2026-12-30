@@ -1,7 +1,9 @@
 import { randomUUID } from 'crypto';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import type { AiFlagStatus, Prisma } from '@prisma/client';
+import { AuditService } from '../audit/audit.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { takeDownContent } from './takedown.util';
 
 const MODEL_VERSION = 'dev-mod-v1';
 const FLAG_PATTERNS: { pattern: RegExp; category: string; rationaleCode: string; confidence: number }[] = [
@@ -11,7 +13,10 @@ const FLAG_PATTERNS: { pattern: RegExp; category: string; rationaleCode: string;
 
 @Injectable()
 export class ModerationService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
 
   async evaluatePost(postId: string) {
     const post = await this.prisma.post.findUnique({ where: { id: postId } });
@@ -86,20 +91,55 @@ export class ModerationService {
     if (!['REVIEWED', 'DISMISSED', 'ACTIONED'].includes(input.status)) {
       throw new BadRequestException({ code: 'INVALID_STATUS', message: 'Invalid disposition status.' });
     }
-    const row = await this.prisma.aiModFlag.update({
-      where: { id: flagId },
-      data: {
-        status: input.status,
-        reviewedByUserId: reviewerId,
-        reviewedAt: new Date(),
-        resolutionNote: input.resolutionNote?.trim() || null,
-      },
-      include: {
-        post: { select: { id: true, body: true, status: true } },
-        comment: { select: { id: true, body: true, status: true, postId: true } },
+    const existing = await this.prisma.aiModFlag.findUnique({ where: { id: flagId } });
+    if (!existing) throw new NotFoundException({ code: 'NOT_FOUND', message: 'Flag not found.' });
+
+    let tookDown = false;
+    const row = await this.prisma.$transaction(async (tx) => {
+      if (input.status === 'ACTIONED') {
+        if (existing.postId) {
+          tookDown = await takeDownContent(tx, { type: 'post', id: existing.postId });
+        } else if (existing.commentId) {
+          tookDown = await takeDownContent(tx, { type: 'comment', id: existing.commentId });
+        }
+      }
+      return tx.aiModFlag.update({
+        where: { id: flagId },
+        data: {
+          status: input.status,
+          reviewedByUserId: reviewerId,
+          reviewedAt: new Date(),
+          resolutionNote: input.resolutionNote?.trim() || null,
+        },
+        include: {
+          post: { select: { id: true, body: true, status: true } },
+          comment: { select: { id: true, body: true, status: true, postId: true } },
+        },
+      });
+    });
+
+    await this.audit.record({
+      actorUserId: reviewerId,
+      action: `ai_flag.${input.status.toLowerCase()}`,
+      targetType: 'ai_mod_flag',
+      targetId: flagId,
+      result: 'SUCCESS',
+      metadata: {
+        tookDown,
+        postId: existing.postId,
+        commentId: existing.commentId,
       },
     });
+
     return this.serialize(row);
+  }
+
+  async getSummary() {
+    const [openFlags, openReports] = await Promise.all([
+      this.prisma.aiModFlag.count({ where: { status: 'OPEN' } }),
+      this.prisma.contentReport.count({ where: { status: 'OPEN' } }),
+    ]);
+    return { openFlags, openReports, totalOpen: openFlags + openReports };
   }
 
   private async createFlagIfNeeded(input: { postId?: string; commentId?: string; body: string }) {

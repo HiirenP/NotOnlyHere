@@ -1,9 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Input } from '@notonlyhere/ui';
+import { AppLink } from '@/components/AppLink';
 
 function passwordStrength(password: string) {
   const checks = {
@@ -13,17 +12,22 @@ function passwordStrength(password: string) {
     upper: /[A-Z]/.test(password),
   };
   const score = Object.values(checks).filter(Boolean).length;
-  const label =
-    score <= 1 ? 'Weak' : score === 2 ? 'Fair' : score === 3 ? 'Good' : 'Strong';
+  const label = score <= 1 ? 'Weak' : score === 2 ? 'Fair' : score === 3 ? 'Good' : 'Strong';
   const color =
     score <= 1 ? 'bg-[#d6293e]' : score === 2 ? 'bg-[#f7c32e]' : score === 3 ? 'bg-[#0f6fec]' : 'bg-[#0cbc87]';
   return { checks, score, label, color };
 }
 
+const fieldClass =
+  'w-full text-sm px-4 py-3 bg-[#f5f6f8] border border-[#e8eaed] rounded-xl text-[#14191e] placeholder:text-[#a1a5b3] focus:outline-none focus:border-[#0f6fec] focus:ring-2 focus:ring-[#0f6fec]/10';
+
+const MARKETING_URL = process.env.NEXT_PUBLIC_MARKETING_URL ?? 'https://notonlyhere.com';
+
 export function RegisterForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const refCode = searchParams.get('ref');
+  const refFromQuery = (searchParams.get('ref') ?? '').trim().replace(/^@/, '');
+  const [inviteCode, setInviteCode] = useState(refFromQuery);
   const [form, setForm] = useState({
     displayName: '',
     username: '',
@@ -37,6 +41,10 @@ export function RegisterForm() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle');
+
+  useEffect(() => {
+    if (refFromQuery) setInviteCode(refFromQuery);
+  }, [refFromQuery]);
 
   const strength = useMemo(() => passwordStrength(form.password), [form.password]);
 
@@ -84,16 +92,25 @@ export function RegisterForm() {
       setError('Password must be at least 8 characters with a number and symbol.');
       return;
     }
+    if (!form.ageConfirmed) {
+      setError('Please confirm you are 16 or older.');
+      return;
+    }
+    if (!form.termsAccepted || !form.privacyAccepted || !form.guidelinesAccepted) {
+      setError('Please accept the Terms, Privacy Policy, and Community Guidelines.');
+      return;
+    }
 
     setLoading(true);
     setError('');
 
+    const referralCode = inviteCode.trim().replace(/^@/, '').toLowerCase();
     const response = await fetch('/api/auth/register', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         ...form,
-        ...(refCode ? { referralCode: refCode } : {}),
+        ...(referralCode ? { referralCode } : {}),
       }),
     });
 
@@ -119,90 +136,176 @@ export function RegisterForm() {
             : '3–30 chars: lowercase letters, numbers, underscore';
 
   return (
-    <div className="w-full max-w-lg surface-card p-8 md:p-10 animate-fade-up">
-      <div className="text-center mb-8">
-        <h1 className="font-display text-3xl uppercase mb-3">
-          Join <span className="gradient-text">NotOnlyHere</span>
-        </h1>
-        <p className="font-mono text-sm text-foreground-600">A peer-support community for people 16 and older.</p>
+    <div className="w-full max-w-lg bg-white border border-[#e8eaed] rounded-2xl shadow-[0_8px_30px_rgba(20,25,30,0.08)] p-8 sm:p-10">
+      <div className="mb-7">
+        <h1 className="text-2xl sm:text-[28px] font-bold text-[#14191e] tracking-tight">Join NotOnlyHere</h1>
+        <p className="text-sm text-[#676a79] mt-2">A peer-support community for people 16 and older</p>
       </div>
 
-      {refCode && (
-        <div className="mb-4 p-3 rounded-xl bg-[#0cbc87]/10 border border-[#0cbc87]/20">
-          <p className="font-mono text-xs font-bold text-[#087f60] uppercase tracking-wide">You were invited</p>
-          <p className="font-mono text-sm text-foreground-600 mt-1">
-            <strong>@{refCode}</strong> invited you to find your Circle here.
+      {inviteCode.trim() ? (
+        <div className="mb-5 p-3 rounded-xl bg-[#0cbc87]/10 border border-[#0cbc87]/20">
+          <p className="text-xs font-bold text-[#087f60] uppercase tracking-wide">You were invited</p>
+          <p className="text-sm text-[#14191e] mt-1">
+            <strong>@{inviteCode.trim().replace(/^@/, '')}</strong> invited you to find your Circle here.
           </p>
         </div>
-      )}
+      ) : null}
 
       <form onSubmit={onSubmit} className="space-y-4">
-        <Input label="Display name" value={form.displayName} onChange={(e) => update('displayName', e.target.value)} />
-        <div>
-          <Input
-            label="Username"
-            value={form.username}
-            onChange={(e) => update('username', e.target.value)}
-            placeholder="yourname"
-            hint={usernameHint}
-          />
-          {usernameStatus === 'available' ? (
-            <p className="mt-1 font-mono text-[11px] text-[#0cbc87]">Available</p>
-          ) : null}
-          {usernameStatus === 'taken' ? (
-            <p className="mt-1 font-mono text-[11px] text-[#d6293e]">Taken</p>
-          ) : null}
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="reg-display" className="block text-sm font-semibold text-[#14191e] mb-2">
+              Display name
+            </label>
+            <input
+              id="reg-display"
+              className={fieldClass}
+              placeholder="Your name"
+              value={form.displayName}
+              onChange={(e) => update('displayName', e.target.value)}
+              required
+            />
+          </div>
+          <div>
+            <label htmlFor="reg-username" className="block text-sm font-semibold text-[#14191e] mb-2">
+              Username
+            </label>
+            <input
+              id="reg-username"
+              className={fieldClass}
+              placeholder="@username"
+              value={form.username}
+              onChange={(e) => update('username', e.target.value)}
+              required
+            />
+            <p
+              className={`mt-1.5 text-[11px] ${
+                usernameStatus === 'available'
+                  ? 'text-[#0cbc87]'
+                  : usernameStatus === 'taken' || usernameStatus === 'invalid'
+                    ? 'text-[#d6293e]'
+                    : 'text-[#a1a5b3]'
+              }`}
+            >
+              {usernameHint}
+            </p>
+          </div>
         </div>
-        <Input label="Email" type="email" value={form.email} onChange={(e) => update('email', e.target.value)} />
+
         <div>
-          <Input
-            label="Password"
+          <label htmlFor="reg-email" className="block text-sm font-semibold text-[#14191e] mb-2">
+            Email
+          </label>
+          <input
+            id="reg-email"
+            type="email"
+            className={fieldClass}
+            placeholder="you@example.com"
+            value={form.email}
+            onChange={(e) => update('email', e.target.value)}
+            required
+          />
+        </div>
+
+        <div>
+          <label htmlFor="reg-password" className="block text-sm font-semibold text-[#14191e] mb-2">
+            Password
+          </label>
+          <input
+            id="reg-password"
             type="password"
+            className={fieldClass}
+            placeholder="Min. 8 characters"
             value={form.password}
             onChange={(e) => update('password', e.target.value)}
-            hint="At least 8 characters with a number and symbol"
+            required
           />
           {form.password ? (
             <div className="mt-2 space-y-1.5">
               <div className="h-1.5 rounded-full bg-[#e8eaed] overflow-hidden">
-                <div
-                  className={`h-full transition-all ${strength.color}`}
-                  style={{ width: `${(strength.score / 4) * 100}%` }}
-                />
+                <div className={`h-full transition-all ${strength.color}`} style={{ width: `${(strength.score / 4) * 100}%` }} />
               </div>
-              <p className="font-mono text-[11px] text-foreground-600">
-                Strength: <span className="font-semibold">{strength.label}</span>
+              <p className="text-[11px] text-[#676a79]">
+                Strength: <span className="font-semibold text-[#14191e]">{strength.label}</span>
               </p>
-              <ul className="font-mono text-[11px] text-foreground-500 space-y-0.5">
-                <li className={strength.checks.length ? 'text-[#0cbc87]' : ''}>8+ characters</li>
-                <li className={strength.checks.number ? 'text-[#0cbc87]' : ''}>Contains a number</li>
-                <li className={strength.checks.symbol ? 'text-[#0cbc87]' : ''}>Contains a symbol</li>
+              <ul className="text-[11px] text-[#a1a5b3] space-y-0.5">
+                <li className={strength.checks.length ? 'text-[#0cbc87]' : undefined}>8+ characters</li>
+                <li className={strength.checks.number ? 'text-[#0cbc87]' : undefined}>Contains a number</li>
+                <li className={strength.checks.symbol ? 'text-[#0cbc87]' : undefined}>Contains a symbol</li>
               </ul>
             </div>
-          ) : null}
+          ) : (
+            <p className="mt-1.5 text-[11px] text-[#a1a5b3]">At least 8 characters with a number and symbol</p>
+          )}
         </div>
 
-        <label className="flex items-start gap-3 font-mono text-xs text-foreground-600">
-          <input type="checkbox" checked={form.ageConfirmed} onChange={(e) => update('ageConfirmed', e.target.checked)} className="mt-1" />
+        <div>
+          <label htmlFor="reg-invite" className="block text-sm font-semibold text-[#14191e] mb-2">
+            Invite code (optional)
+          </label>
+          <input
+            id="reg-invite"
+            className={fieldClass}
+            placeholder="Friend’s invite code"
+            value={inviteCode}
+            onChange={(e) => setInviteCode(e.target.value)}
+            autoComplete="off"
+          />
+          <p className="mt-1.5 text-[11px] text-[#a1a5b3]">Use a friend’s username if they invited you.</p>
+        </div>
+
+        <label className="flex items-start gap-3 text-sm text-[#676a79]">
+          <input
+            type="checkbox"
+            checked={form.ageConfirmed}
+            onChange={(e) => update('ageConfirmed', e.target.checked)}
+            className="mt-1 rounded border-[#e8eaed]"
+          />
           I confirm I am 16 or older
         </label>
-        <label className="flex items-start gap-3 font-mono text-xs text-foreground-600">
-          <input type="checkbox" checked={form.termsAccepted && form.privacyAccepted && form.guidelinesAccepted} onChange={(e) => {
-            update('termsAccepted', e.target.checked);
-            update('privacyAccepted', e.target.checked);
-            update('guidelinesAccepted', e.target.checked);
-          }} className="mt-1" />
-          I accept the Terms, Privacy Policy, and Community Guidelines
+        <label className="flex items-start gap-3 text-sm text-[#676a79]">
+          <input
+            type="checkbox"
+            checked={form.termsAccepted && form.privacyAccepted && form.guidelinesAccepted}
+            onChange={(e) => {
+              update('termsAccepted', e.target.checked);
+              update('privacyAccepted', e.target.checked);
+              update('guidelinesAccepted', e.target.checked);
+            }}
+            className="mt-1 rounded border-[#e8eaed]"
+          />
+          <span>
+            I accept the{' '}
+            <a href={`${MARKETING_URL}/terms`} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#0f6fec] hover:underline">
+              Terms
+            </a>{' '}
+            and{' '}
+            <a href={`${MARKETING_URL}/guidelines`} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#0f6fec] hover:underline">
+              Community Guidelines
+            </a>
+          </span>
         </label>
 
-        {error && <p className="font-mono text-xs text-red-600" role="alert">{error}</p>}
-        <Button fullWidth size="lg" type="submit" disabled={loading || usernameStatus === 'taken' || usernameStatus === 'invalid'}>
-          {loading ? 'Creating account...' : 'Create account'}
-        </Button>
+        {error ? (
+          <p className="text-xs text-[#d6293e]" role="alert">
+            {error}
+          </p>
+        ) : null}
+
+        <button
+          type="submit"
+          disabled={loading || usernameStatus === 'taken' || usernameStatus === 'invalid'}
+          className="w-full py-3 px-4 rounded-xl text-sm font-bold bg-[#0f6fec] hover:bg-[#0d5ed4] text-white transition-colors disabled:opacity-50"
+        >
+          {loading ? 'Creating account…' : 'Create account'}
+        </button>
       </form>
 
-      <p className="font-mono text-xs text-center text-foreground-600 mt-6">
-        Already have an account? <Link href="/login" className="gradient-text">Sign in</Link>
+      <p className="text-sm text-center text-[#676a79] mt-7">
+        Already have an account?{' '}
+        <AppLink href="/login" className="font-semibold text-[#0f6fec] hover:underline">
+          Sign in
+        </AppLink>
       </p>
     </div>
   );

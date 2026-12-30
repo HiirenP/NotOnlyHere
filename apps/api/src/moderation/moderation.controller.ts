@@ -5,6 +5,18 @@ import { AdminGuard, AdminPermission } from '../admin/admin.guard';
 import { AuthGuard } from '../auth/auth.guard';
 import { ModerationService } from './moderation.service';
 
+@Controller('admin/safety')
+@UseGuards(AuthGuard, AdminGuard)
+export class AdminSafetyController {
+  constructor(private readonly moderation: ModerationService) {}
+
+  @Get('summary')
+  @AdminPermission('ai_flags.review')
+  summary() {
+    return this.moderation.getSummary();
+  }
+}
+
 @Controller('admin/ai/flags')
 @UseGuards(AuthGuard, AdminGuard)
 export class ModerationController {

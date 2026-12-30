@@ -52,7 +52,26 @@ export async function POST(request: Request) {
     return NextResponse.json(data, { status: response.status });
   }
 
-  const returnTo = typeof data.returnTo === 'string' ? data.returnTo : '/app';
+  let returnTo = typeof data.returnTo === 'string' ? data.returnTo : '/app';
+
+  // After login, send new members into the welcome guide instead of the feed.
+  const setCookies = response.headers.getSetCookie?.() ?? [];
+  const cookieHeader =
+    setCookies.length > 0
+      ? setCookies.map((c) => c.split(';')[0]).join('; ')
+      : (response.headers.get('set-cookie')?.split(',').map((c) => c.split(';')[0].trim()).join('; ') ?? '');
+  if (cookieHeader) {
+    const accountRes = await proxyToApi('/api/v1/account', { cookieHeader });
+    if (accountRes.ok) {
+      const account = (await accountRes.json().catch(() => null)) as { onboardingCompletedAt?: string | null } | null;
+      const goingToApp = returnTo === '/app' || returnTo.startsWith('/app/');
+      const alreadyOnboarding = returnTo === '/app/onboarding' || returnTo.startsWith('/app/onboarding');
+      if (goingToApp && !alreadyOnboarding && account && !account.onboardingCompletedAt) {
+        returnTo = '/app/onboarding';
+      }
+    }
+  }
+
   const next = redirectTo(returnTo, request);
   forwardSetCookies(response, next.headers);
   return next;

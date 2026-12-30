@@ -44,7 +44,7 @@ const DESIGN_ROLE_META: Record<
   },
   MODERATOR: {
     name: 'Moderator',
-    description: 'Review reports, remove content, warn, restrict, suspend, and ban.',
+    description: 'Review reports, remove content, suspend, and ban.',
     color: 'bg-[#f7c32e]/15 text-[#9b7900]',
     order: 2,
   },
@@ -73,7 +73,7 @@ const PERMISSION_MATRIX = [
   { label: 'Guide assigned Circles', values: [false, true, true, true, true] },
   { label: 'Review member reports', values: [false, false, true, true, true] },
   { label: 'Remove posts and comments', values: [false, false, true, true, true] },
-  { label: 'Warn or restrict members', values: [false, false, true, true, true] },
+  { label: 'Suspend or ban members', values: [false, false, true, true, true] },
   { label: 'Suspend or ban members', values: [false, false, true, true, true] },
   { label: 'Assign roles', values: [false, false, false, true, true] },
   { label: 'Manage admins and security', values: [false, false, false, false, true] },

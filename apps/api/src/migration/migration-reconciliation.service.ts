@@ -6,6 +6,27 @@ import { PrismaService } from '../prisma/prisma.service';
 export class MigrationReconciliationService {
   constructor(private readonly prisma: PrismaService) {}
 
+  async listRuns(limit = 20) {
+    const take = Math.min(Math.max(limit, 1), 100);
+    const rows = await this.prisma.migrationRun.findMany({
+      orderBy: { startedAt: 'desc' },
+      take,
+    });
+    return {
+      items: rows.map((run) => ({
+        id: run.id,
+        sourceSystem: run.sourceSystem,
+        dryRun: run.dryRun,
+        status: run.status,
+        counts: run.counts,
+        errorCode: run.errorCode,
+        startedByUserId: run.startedByUserId,
+        startedAt: run.startedAt.toISOString(),
+        completedAt: run.completedAt?.toISOString() ?? null,
+      })),
+    };
+  }
+
   async getRunReport(runId: string) {
     const run = await this.prisma.migrationRun.findUnique({ where: { id: runId } });
     if (!run) return null;

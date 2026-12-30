@@ -475,3 +475,36 @@ export type EventAttendeesResponse = {
   items: EventAttendee[];
   nextCursor: string | null;
 };
+
+export type StoryItem = {
+  id: string;
+  mediaUrl: string;
+  caption: string | null;
+  createdAt: string;
+  expiresAt: string;
+  viewed: boolean;
+};
+
+export type StoryRailGroup = {
+  userId: string;
+  username: string;
+  displayName: string;
+  avatarUrl: string | null;
+  previewUrl: string;
+  hasUnseen: boolean;
+  latestAt: string;
+  isSelf: boolean;
+  storyCount: number;
+};
+
+export type StoryRailResponse = {
+  items: StoryRailGroup[];
+};
+
+export type UserStoriesResponse = {
+  userId: string;
+  username: string;
+  displayName: string;
+  avatarUrl: string | null;
+  stories: StoryItem[];
+};

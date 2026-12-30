@@ -156,6 +156,13 @@ export class AuthService {
   }
 
   async login(email: string, password: string, res: Response, req: Request, returnTo?: string) {
+    if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
+      throw new BadRequestException({
+        code: 'INVALID_INPUT',
+        message: 'Email and password are required.',
+      });
+    }
+
     const user = await this.findUserForLogin(email);
 
     if (!user?.credential) {
@@ -168,9 +175,13 @@ export class AuthService {
 
     const valid = await this.passwords.verify(user.credential.passwordHash, password);
     if (!valid) {
+      const failedAttempts = user.credential.failedAttempts + 1;
       await this.prisma.credential.update({
         where: { userId: user.id },
-        data: { failedAttempts: { increment: 1 } },
+        data: {
+          failedAttempts,
+          lockedUntil: failedAttempts >= 5 ? new Date(Date.now() + 15 * 60 * 1000) : user.credential.lockedUntil,
+        },
       });
       throw new UnauthorizedException({ code: 'INVALID_CREDENTIALS', message: GENERIC_AUTH_ERROR });
     }

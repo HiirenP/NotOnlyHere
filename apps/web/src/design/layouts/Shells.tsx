@@ -68,17 +68,19 @@ const headerNav = [
   { href: '/app/ava', label: 'Ava' },
 ];
 
-const adminNav = [
+const adminNavBase = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { href: '/admin/analytics', label: 'Analytics', icon: Compass },
   { href: '/admin/users', label: 'Users', icon: Users },
   { href: '/admin/roles', label: 'Roles & permissions', icon: Shield },
   { href: '/admin/circles', label: 'Circles', icon: Circle },
-  { href: '/admin/safety', label: 'Safety alerts', icon: Shield, badge: 3 },
+  { href: '/admin/safety', label: 'Safety alerts', icon: Shield },
   { href: '/admin/content', label: 'Content', icon: Video },
   { href: '/admin/donations', label: 'Donations', icon: Settings },
+  { href: '/admin/broadcasts', label: 'Broadcasts', icon: Bell },
+  { href: '/admin/migration', label: 'Migration', icon: Compass },
   { href: '/admin/audit', label: 'Audit log', icon: Search },
-];
+] as const;
 
 function userInitials(name: string) {
   return name
@@ -454,6 +456,25 @@ export function AdminShell({
   subtitle?: string;
   action?: ReactNode;
 }) {
+  const [safetyOpen, setSafetyOpen] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetch('/api/admin/safety/summary')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { totalOpen?: number } | null) => {
+        if (!cancelled && data?.totalOpen != null) setSafetyOpen(data.totalOpen);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const adminNav = adminNavBase.map((item) =>
+    item.href === '/admin/safety' ? { ...item, badge: safetyOpen > 0 ? safetyOpen : undefined } : { ...item, badge: undefined },
+  );
+
   return (
     <div className="min-h-screen bg-[#f0f2f5] font-ui flex">
       <aside className="hidden lg:flex w-[260px] flex-col bg-white border-r border-[#e8eaed] shrink-0 sticky top-0 h-screen">
@@ -480,7 +501,7 @@ export function AdminShell({
             <DesignNavLink
               key={item.href}
               href={item.href}
-              end={item.end}
+              end={'end' in item ? item.end : undefined}
               className={(active) =>
                 `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
                   active ? 'bg-[#0f6fec]/10 text-[#0f6fec]' : 'text-[#676a79] hover:bg-[#f5f6f8] hover:text-[#14191e]'
@@ -499,10 +520,10 @@ export function AdminShell({
         </nav>
 
         <div className="mx-3 mb-3 p-4 rounded-2xl bg-gradient-to-br from-[#14191e] to-[#2d3436] text-white">
-          <p className="text-xs font-semibold leading-relaxed">Need advanced moderation tools?</p>
-          <button type="button" className="mt-3 w-full py-2 bg-[#e91e8c] hover:bg-[#d4187d] text-white text-xs font-bold rounded-xl transition-colors">
-            Upgrade plan
-          </button>
+          <p className="text-xs font-semibold leading-relaxed">Review safety alerts and member reports.</p>
+          <AppLink href="/admin/safety" className="mt-3 block w-full py-2 bg-[#e91e8c] hover:bg-[#d4187d] text-white text-xs font-bold rounded-xl transition-colors text-center">
+            Open safety queue
+          </AppLink>
         </div>
 
         <div className="p-4 border-t border-[#e8eaed] space-y-2">
@@ -536,7 +557,9 @@ export function AdminShell({
             </button>
             <DesignNavLink href="/admin/safety" className="relative w-9 h-9 rounded-xl bg-[#f5f6f8] flex items-center justify-center text-[#676a79] hover:bg-[#eef0f4]">
               <Bell size={16} />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-[#d6293e] rounded-full border border-white" />
+              {safetyOpen > 0 ? (
+                <span className="absolute top-1 right-1 w-2 h-2 bg-[#d6293e] rounded-full border border-white" />
+              ) : null}
             </DesignNavLink>
             <button type="button" className="w-9 h-9 rounded-xl bg-[#f5f6f8] flex items-center justify-center text-[#676a79] hover:bg-[#eef0f4]">
               <Settings size={16} />
@@ -567,36 +590,38 @@ export function AdminShell({
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-[#eff2f6] font-ui flex">
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-[#0f6fec] to-[#6610f2] p-12 flex-col justify-between text-white">
-        <img
-          src="https://static.readdy.ai/image/625b665eabd64e8e26dc00b3dfd3bc8f/0f7f3e340b64adaf58909c4de1c45074.png"
-          alt=""
-          className="h-10 brightness-0 invert"
-        />
-        <div>
-          <h2 className="text-4xl font-bold leading-tight mb-4">
+      <div
+        className="hidden lg:flex lg:w-1/2 p-10 xl:p-14 flex-col justify-between text-white relative overflow-hidden"
+        style={{ background: 'linear-gradient(145deg, #2563EB 0%, #3B82F6 28%, #6366F1 58%, #7C3AED 100%)' }}
+      >
+        <div className="absolute inset-0 opacity-30 pointer-events-none" style={{ background: 'radial-gradient(circle at 20% 20%, rgba(255,255,255,0.35), transparent 45%), radial-gradient(circle at 80% 80%, rgba(6,182,212,0.35), transparent 40%)' }} />
+        <div className="relative flex items-center gap-3">
+          <BrandLogo size="md" />
+          <span className="text-lg font-bold tracking-tight">NotOnlyHere</span>
+        </div>
+        <div className="relative max-w-lg">
+          <h2 className="text-4xl xl:text-5xl font-bold leading-[1.15] mb-5">
             Real people.
             <br />
             Real connections.
           </h2>
-          <p className="text-white/80 text-lg max-w-md">
+          <p className="text-white/85 text-lg leading-relaxed">
             Join a warm peer-support community. Share, connect, and find support — all in your browser.
           </p>
         </div>
-        <p className="text-white/50 text-sm">© NotOnlyHere · Peer support for people 16+</p>
+        <p className="relative text-white/55 text-sm">© NotOnlyHere · Peer support for people 16+</p>
       </div>
-      <div className="flex-1 flex flex-col">
-        <header className="lg:hidden px-6 py-5 flex items-center justify-between">
-          <img
-            src="https://static.readdy.ai/image/625b665eabd64e8e26dc00b3dfd3bc8f/0f7f3e340b64adaf58909c4de1c45074.png"
-            alt=""
-            className="h-8"
-          />
+      <div className="flex-1 flex flex-col min-w-0">
+        <header className="lg:hidden px-5 py-4 flex items-center justify-between bg-white/70 backdrop-blur border-b border-[#e8eaed]">
+          <div className="flex items-center gap-2.5">
+            <BrandLogo size="sm" />
+            <span className="text-sm font-bold text-[#14191e]">NotOnlyHere</span>
+          </div>
           <AppLink href="/" className="text-xs font-semibold text-[#0f6fec]">
             Home
           </AppLink>
         </header>
-        <main className="flex-1 flex items-center justify-center p-6 page-enter">{children}</main>
+        <main className="flex-1 flex items-center justify-center p-5 sm:p-8 page-enter">{children}</main>
       </div>
     </div>
   );

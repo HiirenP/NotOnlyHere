@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { csrfToken } from './csrf';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 
@@ -51,7 +52,7 @@ describe('Phase 5 Anonymous (e2e)', () => {
 
     const created = await request(app.getHttpServer())
       .post('/api/v1/posts')
-      .set('Cookie', authorCookie)
+      .set('Cookie', authorCookie).set('x-csrf-token', csrfToken(authorCookie))
       .send({ body: 'Anonymous feelings', visibility: 'PUBLIC', isAnonymous: true });
     expect([200, 201]).toContain(created.status);
     expect(created.body.isAnonymous).toBe(true);
@@ -62,7 +63,7 @@ describe('Phase 5 Anonymous (e2e)', () => {
 
     const viewed = await request(app.getHttpServer())
       .get(`/api/v1/posts/${created.body.id}`)
-      .set('Cookie', viewerCookie);
+      .set('Cookie', viewerCookie).set('x-csrf-token', csrfToken(viewerCookie));
     expect(viewed.status).toBe(200);
     expect(JSON.stringify(viewed.body)).not.toContain(DEMO_ID);
     expect(viewed.body.author.isAnonymous).toBe(true);
@@ -74,21 +75,21 @@ describe('Phase 5 Anonymous (e2e)', () => {
     const cookie = await login(app, 'member2@notonlyhere.local');
     await prisma.anonymousUsageDaily.deleteMany({ where: { userId: MEMBER2_ID } });
 
-    const quotaBefore = await request(app.getHttpServer()).get('/api/v1/anonymous/quota').set('Cookie', cookie);
+    const quotaBefore = await request(app.getHttpServer()).get('/api/v1/anonymous/quota').set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie));
     expect(quotaBefore.status).toBe(200);
     expect(quotaBefore.body.remaining).toBe(10);
 
     for (let i = 0; i < 10; i += 1) {
       const response = await request(app.getHttpServer())
         .post('/api/v1/posts')
-        .set('Cookie', cookie)
+        .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie))
         .send({ body: `Anon post ${i}`, visibility: 'PUBLIC', isAnonymous: true });
       expect([200, 201]).toContain(response.status);
     }
 
     const blocked = await request(app.getHttpServer())
       .post('/api/v1/posts')
-      .set('Cookie', cookie)
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie))
       .send({ body: 'One too many', visibility: 'PUBLIC', isAnonymous: true });
     expect(blocked.status).toBe(429);
     expect(blocked.body.code).toBe('ANONYMOUS_QUOTA_EXCEEDED');
@@ -102,19 +103,19 @@ describe('Phase 5 Anonymous (e2e)', () => {
 
     const created = await request(app.getHttpServer())
       .post('/api/v1/posts')
-      .set('Cookie', authorCookie)
+      .set('Cookie', authorCookie).set('x-csrf-token', csrfToken(authorCookie))
       .send({ body: 'Need admin trace', visibility: 'PUBLIC', isAnonymous: true });
     const postId = created.body.id;
 
     const denied = await request(app.getHttpServer())
       .post(`/api/v1/admin/anonymous-authors/post/${postId}/reveal`)
-      .set('Cookie', memberCookie)
+      .set('Cookie', memberCookie).set('x-csrf-token', csrfToken(memberCookie))
       .send({ reason: 'Should not work' });
     expect(denied.status).toBe(403);
 
     const revealed = await request(app.getHttpServer())
       .post(`/api/v1/admin/anonymous-authors/post/${postId}/reveal`)
-      .set('Cookie', adminCookie)
+      .set('Cookie', adminCookie).set('x-csrf-token', csrfToken(adminCookie))
       .send({ reason: 'Safety review requested' });
     expect(revealed.status).toBe(201);
     expect(revealed.body.userId).toBe(DEMO_ID);
@@ -133,12 +134,12 @@ describe('Phase 5 Anonymous (e2e)', () => {
 
     const post = await request(app.getHttpServer())
       .post('/api/v1/posts')
-      .set('Cookie', authorCookie)
+      .set('Cookie', authorCookie).set('x-csrf-token', csrfToken(authorCookie))
       .send({ body: 'Open thread', visibility: 'PUBLIC' });
 
     const comment = await request(app.getHttpServer())
       .post(`/api/v1/posts/${post.body.id}/comments`)
-      .set('Cookie', authorCookie)
+      .set('Cookie', authorCookie).set('x-csrf-token', csrfToken(authorCookie))
       .send({ body: 'Anonymous reply', isAnonymous: true });
     expect([200, 201]).toContain(comment.status);
     expect(comment.body.author.isAnonymous).toBe(true);
@@ -146,7 +147,7 @@ describe('Phase 5 Anonymous (e2e)', () => {
 
     const list = await request(app.getHttpServer())
       .get(`/api/v1/posts/${post.body.id}/comments`)
-      .set('Cookie', viewerCookie);
+      .set('Cookie', viewerCookie).set('x-csrf-token', csrfToken(viewerCookie));
     expect(list.status).toBe(200);
     expect(JSON.stringify(list.body)).not.toContain(DEMO_ID);
   });

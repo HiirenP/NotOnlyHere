@@ -95,6 +95,8 @@ export type CircleGroup = {
   access: 'Open' | 'Request' | 'Invite';
   joined: boolean;
   description: string;
+  /** Short blurb used on onboarding / compact cards. */
+  identityLine?: string;
   privacy: string;
   admins: string[];
 };
@@ -195,10 +197,11 @@ export const circles: CircleGroup[] = [
     name: 'Anxiety Support',
     cover: images.coverAnxiety,
     thumb: images.circleThumb1,
-    members: 8420,
+    members: 842,
     posts24h: 124,
     access: 'Open',
     joined: true,
+    identityLine: 'A calm place when your mind won’t quiet down',
     description: 'A calm, moderated space to share experiences, coping strategies, and encouragement. No judgment — just peer support.',
     privacy: 'Visible to members',
     admins: ['Morgan K.', 'Priya S.', 'Alex T.'],
@@ -208,10 +211,11 @@ export const circles: CircleGroup[] = [
     name: 'New Parents',
     cover: images.coverParents,
     thumb: images.circleThumb2,
-    members: 5160,
+    members: 516,
     posts24h: 89,
     access: 'Request',
     joined: true,
+    identityLine: 'For the village you wish you already had',
     description: 'For parents navigating the beautiful chaos. Share wins, worries, and resources.',
     privacy: 'Visible to members',
     admins: ['Jamie L.', 'Casey M.'],
@@ -221,10 +225,11 @@ export const circles: CircleGroup[] = [
     name: 'Grief & Loss',
     cover: images.coverGrief,
     thumb: images.circleThumb3,
-    members: 3110,
+    members: 311,
     posts24h: 42,
     access: 'Open',
     joined: false,
+    identityLine: 'A gentle space that doesn’t rush your process',
     description: 'A gentle space for those processing loss. Move at your own pace.',
     privacy: 'Visible to members',
     admins: ['Riley N.'],
@@ -234,10 +239,11 @@ export const circles: CircleGroup[] = [
     name: 'Work Stress',
     cover: images.coverWork,
     thumb: images.circleThumb1,
-    members: 6900,
+    members: 690,
     posts24h: 156,
     access: 'Open',
     joined: false,
+    identityLine: 'I’m joining Work Stress Circle tonight',
     description: 'Boundaries, burnout, and finding balance. You are more than your job title.',
     privacy: 'Visible to members',
     admins: ['Dana W.', 'Chris P.'],

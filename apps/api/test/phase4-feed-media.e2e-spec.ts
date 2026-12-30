@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { csrfToken } from './csrf';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 
@@ -41,7 +42,7 @@ describe('Phase 4 Feed media (e2e)', () => {
     const cookie = await login(app, 'demo@notonlyhere.local');
     const created = await request(app.getHttpServer())
       .post('/api/v1/posts')
-      .set('Cookie', cookie)
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie))
       .send({
         body: 'Check this out',
         visibility: 'PUBLIC',
@@ -55,7 +56,7 @@ describe('Phase 4 Feed media (e2e)', () => {
     const cookie = await login(app, 'demo@notonlyhere.local');
     const response = await request(app.getHttpServer())
       .post('/api/v1/link-previews')
-      .set('Cookie', cookie)
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie))
       .send({ url: 'http://localhost/secret' });
     expect(response.status).toBe(400);
   });
@@ -64,25 +65,25 @@ describe('Phase 4 Feed media (e2e)', () => {
     const cookie = await login(app, 'demo@notonlyhere.local');
     const post = await request(app.getHttpServer())
       .post('/api/v1/posts')
-      .set('Cookie', cookie)
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie))
       .send({ body: 'Discuss this', visibility: 'PUBLIC' });
 
     const top = await request(app.getHttpServer())
       .post(`/api/v1/posts/${post.body.id}/comments`)
-      .set('Cookie', cookie)
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie))
       .send({ body: 'Great post' });
     expect([200, 201]).toContain(top.status);
 
     const reply = await request(app.getHttpServer())
       .post(`/api/v1/posts/${post.body.id}/comments`)
-      .set('Cookie', cookie)
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie))
       .send({ body: 'Thanks!', parentCommentId: top.body.id });
     expect([200, 201]).toContain(reply.status);
     expect(reply.body.parentCommentId).toBe(top.body.id);
 
     const list = await request(app.getHttpServer())
       .get(`/api/v1/posts/${post.body.id}/comments`)
-      .set('Cookie', cookie);
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie));
     expect(list.body).toHaveLength(2);
   });
 
@@ -91,15 +92,15 @@ describe('Phase 4 Feed media (e2e)', () => {
     const member2Cookie = await login(app, 'member2@notonlyhere.local');
     const post = await request(app.getHttpServer())
       .post('/api/v1/posts')
-      .set('Cookie', demoCookie)
+      .set('Cookie', demoCookie).set('x-csrf-token', csrfToken(demoCookie))
       .send({ body: 'Reaction test', visibility: 'PUBLIC' });
 
     await request(app.getHttpServer())
       .put(`/api/v1/posts/${post.body.id}/reactions/SUPPORT`)
-      .set('Cookie', member2Cookie);
+      .set('Cookie', member2Cookie).set('x-csrf-token', csrfToken(member2Cookie));
     const changed = await request(app.getHttpServer())
       .put(`/api/v1/posts/${post.body.id}/reactions/HUG`)
-      .set('Cookie', member2Cookie);
+      .set('Cookie', member2Cookie).set('x-csrf-token', csrfToken(member2Cookie));
     expect(changed.body.viewerReaction).toBe('HUG');
     expect(changed.body.counts.HUG).toBe(1);
     expect(changed.body.counts.SUPPORT).toBe(0);
@@ -111,21 +112,21 @@ describe('Phase 4 Feed media (e2e)', () => {
 
     await request(app.getHttpServer())
       .post('/api/v1/posts')
-      .set('Cookie', demoCookie)
+      .set('Cookie', demoCookie).set('x-csrf-token', csrfToken(demoCookie))
       .send({ body: 'UniqueSearchTermAlpha', visibility: 'ONLY_ME' });
     await request(app.getHttpServer())
       .post('/api/v1/posts')
-      .set('Cookie', demoCookie)
+      .set('Cookie', demoCookie).set('x-csrf-token', csrfToken(demoCookie))
       .send({ body: 'UniqueSearchTermBeta public', visibility: 'PUBLIC' });
 
     const demoSearch = await request(app.getHttpServer())
       .get('/api/v1/feed/search?q=UniqueSearchTerm')
-      .set('Cookie', demoCookie);
+      .set('Cookie', demoCookie).set('x-csrf-token', csrfToken(demoCookie));
     expect(demoSearch.body.items.length).toBeGreaterThanOrEqual(2);
 
     const member2Search = await request(app.getHttpServer())
       .get('/api/v1/feed/search?q=UniqueSearchTerm')
-      .set('Cookie', member2Cookie);
+      .set('Cookie', member2Cookie).set('x-csrf-token', csrfToken(member2Cookie));
     const bodies = member2Search.body.items.map((item: { body: string }) => item.body);
     expect(bodies.some((body: string) => body.includes('Alpha'))).toBe(false);
     expect(bodies.some((body: string) => body.includes('Beta'))).toBe(true);

@@ -4,6 +4,7 @@ import cookieParser from 'cookie-parser';
 import { randomUUID } from 'crypto';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { csrfToken } from './csrf';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 
@@ -54,17 +55,17 @@ describe('Phase 9 Notifications (e2e)', () => {
 
     const conversation = await request(app.getHttpServer())
       .post('/api/v1/conversations')
-      .set('Cookie', demoCookie)
+      .set('Cookie', demoCookie).set('x-csrf-token', csrfToken(demoCookie))
       .send({ userId: MEMBER2_ID });
 
     await request(app.getHttpServer())
       .post(`/api/v1/conversations/${conversation.body.id}/messages`)
-      .set('Cookie', demoCookie)
+      .set('Cookie', demoCookie).set('x-csrf-token', csrfToken(demoCookie))
       .send({ body: 'Ping for notifications', clientMessageId: randomUUID() });
 
     const list = await request(app.getHttpServer())
       .get('/api/v1/notifications')
-      .set('Cookie', memberCookie);
+      .set('Cookie', memberCookie).set('x-csrf-token', csrfToken(memberCookie));
     expect(list.status).toBe(200);
     expect(list.body.unreadCount).toBeGreaterThan(0);
     expect(list.body.items[0].eventType).toBe('message.received');
@@ -74,21 +75,21 @@ describe('Phase 9 Notifications (e2e)', () => {
     const memberCookie = await login(app, 'member2@notonlyhere.local');
     const list = await request(app.getHttpServer())
       .get('/api/v1/notifications')
-      .set('Cookie', memberCookie);
+      .set('Cookie', memberCookie).set('x-csrf-token', csrfToken(memberCookie));
     const first = list.body.items[0];
 
     const read = await request(app.getHttpServer())
       .patch(`/api/v1/notifications/${first.id}/read`)
-      .set('Cookie', memberCookie);
+      .set('Cookie', memberCookie).set('x-csrf-token', csrfToken(memberCookie));
     expect(read.status).toBe(200);
 
     await request(app.getHttpServer())
       .post('/api/v1/notifications/read-all')
-      .set('Cookie', memberCookie);
+      .set('Cookie', memberCookie).set('x-csrf-token', csrfToken(memberCookie));
 
     const after = await request(app.getHttpServer())
       .get('/api/v1/notifications')
-      .set('Cookie', memberCookie);
+      .set('Cookie', memberCookie).set('x-csrf-token', csrfToken(memberCookie));
     expect(after.body.unreadCount).toBe(0);
   });
 
@@ -104,14 +105,14 @@ describe('Phase 9 Notifications (e2e)', () => {
 
     const first = await request(app.getHttpServer())
       .post('/api/v1/admin/broadcasts')
-      .set('Cookie', adminCookie)
+      .set('Cookie', adminCookie).set('x-csrf-token', csrfToken(adminCookie))
       .send(body);
     expect([200, 201]).toContain(first.status);
     expect(first.body.recipientCount).toBeGreaterThan(0);
 
     const second = await request(app.getHttpServer())
       .post('/api/v1/admin/broadcasts')
-      .set('Cookie', adminCookie)
+      .set('Cookie', adminCookie).set('x-csrf-token', csrfToken(adminCookie))
       .send(body);
     expect(second.body.id).toBe(first.body.id);
 

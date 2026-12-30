@@ -2,6 +2,7 @@ import { PrismaClient } from '@prisma/client';
 import * as argon2 from 'argon2';
 import { randomUUID } from 'crypto';
 import { seedDesignDemo } from './seed-design-demo';
+import { seedAdminDemo } from './seed-admin-demo';
 
 const prisma = new PrismaClient();
 
@@ -20,12 +21,48 @@ async function main() {
     {
       key: 'SUPER_ADMIN',
       displayName: 'Super Admin',
-      permissions: ['*', 'user.read', 'user.moderate', 'audit.read', 'donation.read', 'role.assign'],
+      permissions: [
+        '*',
+        'user.read',
+        'user.moderate',
+        'audit.read',
+        'donation.read',
+        'role.assign',
+        'ai_flags.review',
+        'member_reports.review',
+        'blog.read',
+        'blog.write',
+        'blog.publish',
+        'analytics.read',
+        'analytics.export',
+        'event.write',
+        'resource.write',
+        'broadcast.create',
+        'broadcast.read',
+        'migration.read',
+        'migration.write',
+        'anonymous_identity.reveal',
+      ],
     },
-    { key: 'MODERATOR', displayName: 'Moderator', permissions: ['ai_flags.review', 'member_reports.review', 'user.read', 'user.moderate'] },
-    { key: 'STAFF', displayName: 'Staff', permissions: ['event.write'] },
-    { key: 'CONTENT_EDITOR', displayName: 'Content Editor', permissions: ['blog.read', 'blog.write', 'blog.publish', 'resource.write'] },
-    { key: 'ANALYST', displayName: 'Analyst', permissions: ['analytics.read', 'analytics.export'] },
+    {
+      key: 'MODERATOR',
+      displayName: 'Moderator',
+      permissions: [
+        'ai_flags.review',
+        'member_reports.review',
+        'user.read',
+        'user.moderate',
+        'audit.read',
+        'anonymous_identity.reveal',
+      ],
+    },
+    { key: 'STAFF', displayName: 'Staff', permissions: ['event.write', 'broadcast.create', 'broadcast.read'] },
+    {
+      key: 'CONTENT_EDITOR',
+      displayName: 'Content Editor',
+      permissions: ['blog.read', 'blog.write', 'blog.publish', 'resource.write', 'event.write'],
+    },
+    { key: 'ANALYST', displayName: 'Analyst', permissions: ['analytics.read', 'analytics.export', 'audit.read'] },
   ];
 
   for (const role of roles) {
@@ -86,7 +123,7 @@ async function main() {
 
   await prisma.credential.upsert({
     where: { userId: demoUserId },
-    update: { passwordHash, passwordChangedAt: now },
+    update: { passwordHash, passwordChangedAt: now, failedAttempts: 0, lockedUntil: null },
     create: { userId: demoUserId, passwordHash, passwordChangedAt: now },
   });
 
@@ -117,7 +154,7 @@ async function main() {
 
   await prisma.credential.upsert({
     where: { userId: adminUserId },
-    update: { passwordHash, passwordChangedAt: now },
+    update: { passwordHash, passwordChangedAt: now, failedAttempts: 0, lockedUntil: null },
     create: { userId: adminUserId, passwordHash, passwordChangedAt: now },
   });
 
@@ -153,7 +190,7 @@ async function main() {
 
   await prisma.credential.upsert({
     where: { userId: member2UserId },
-    update: { passwordHash, passwordChangedAt: now },
+    update: { passwordHash, passwordChangedAt: now, failedAttempts: 0, lockedUntil: null },
     create: { userId: member2UserId, passwordHash, passwordChangedAt: now },
   });
 
@@ -183,7 +220,7 @@ async function main() {
 
   await prisma.credential.upsert({
     where: { userId: disposableUserId },
-    update: { passwordHash, passwordChangedAt: now },
+    update: { passwordHash, passwordChangedAt: now, failedAttempts: 0, lockedUntil: null },
     create: { userId: disposableUserId, passwordHash, passwordChangedAt: now },
   });
 
@@ -367,6 +404,15 @@ async function main() {
   }
 
   await seedDesignDemo(prisma, {
+    now,
+    passwordHash,
+    baseUser,
+    demoUserId,
+    adminUserId,
+    member2UserId,
+  });
+
+  await seedAdminDemo(prisma, {
     now,
     passwordHash,
     baseUser,

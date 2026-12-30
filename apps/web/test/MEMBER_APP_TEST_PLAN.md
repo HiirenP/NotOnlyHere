@@ -14,7 +14,7 @@
 |------|-----------------|---------------|
 | Auth & guards | ~90% | Solid; smoke tests only |
 | Shell / navigation | ~70% | Dead footer buttons; static badges; mood not in sidebar |
-| Feed | ~50% | API loads posts; moments rail + right rail news are mock |
+| Feed | ~55% | API loads posts; stories/moments now API-backed; right rail news still mock |
 | Composer / posts | ~40% | Create works; reactions/comments/share dead |
 | Post detail | ~10% | No post ID in URL; always shows first feed item |
 | Search | ~20% | Input does nothing; People tab is hardcoded |
@@ -93,6 +93,8 @@ Run after seed: `npm run db:seed` from repo root.
 | AUTH-008 | Register page loads | P1 | PASS | GET `/register` | Form visible; POST `/api/auth/register` available |
 | AUTH-009 | Ingress login form action | P1 | PASS | Cloud host headers on `/login` | Form action includes `/_ingress/api/auth/login` |
 | AUTH-010 | `requireAccount` on all `/app/*` | P0 | UNTESTED | Hit every member route logged out | All redirect to login with `returnTo` |
+
+**Extended auth + onboarding cases:** see [`AUTH_ONBOARDING_TEST_PLAN.md`](./AUTH_ONBOARDING_TEST_PLAN.md) and `auth-onboarding.browser.spec.mjs`.
 
 **Fixes:** Add AUTH-003, 007, 010 to automated suite.
 

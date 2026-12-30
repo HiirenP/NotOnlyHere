@@ -4,6 +4,7 @@ import cookieParser from 'cookie-parser';
 import { randomUUID } from 'crypto';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { csrfToken } from './csrf';
 import { AppModule } from '../src/app.module';
 import { EventsService } from '../src/events/events.service';
 import { PrismaService } from '../src/prisma/prisma.service';
@@ -49,7 +50,7 @@ describe('Phase 11 Events (e2e)', () => {
 
     const created = await request(app.getHttpServer())
       .post('/api/v1/events')
-      .set('Cookie', adminCookie)
+      .set('Cookie', adminCookie).set('x-csrf-token', csrfToken(adminCookie))
       .send({
         title: 'Community Hangout',
         description: 'Open community event for members.',
@@ -63,7 +64,7 @@ describe('Phase 11 Events (e2e)', () => {
 
     const denied = await request(app.getHttpServer())
       .post('/api/v1/events')
-      .set('Cookie', demoCookie)
+      .set('Cookie', demoCookie).set('x-csrf-token', csrfToken(demoCookie))
       .send({
         title: 'Member event',
         description: 'Should fail',
@@ -82,7 +83,7 @@ describe('Phase 11 Events (e2e)', () => {
     const endsAt = new Date(Date.now() + 49 * 60 * 60 * 1000).toISOString();
     const created = await request(app.getHttpServer())
       .post('/api/v1/events')
-      .set('Cookie', adminCookie)
+      .set('Cookie', adminCookie).set('x-csrf-token', csrfToken(adminCookie))
       .send({
         title: 'RSVP Test Event',
         description: 'Testing RSVP flow.',
@@ -94,7 +95,7 @@ describe('Phase 11 Events (e2e)', () => {
 
     const rsvp = await request(app.getHttpServer())
       .put(`/api/v1/events/${eventId}/rsvp`)
-      .set('Cookie', demoCookie)
+      .set('Cookie', demoCookie).set('x-csrf-token', csrfToken(demoCookie))
       .send({ status: 'GOING' });
     expect(rsvp.status).toBe(200);
     expect(rsvp.body.status).toBe('GOING');
@@ -106,7 +107,7 @@ describe('Phase 11 Events (e2e)', () => {
 
     const detail = await request(app.getHttpServer())
       .get(`/api/v1/events/${eventId}`)
-      .set('Cookie', demoCookie);
+      .set('Cookie', demoCookie).set('x-csrf-token', csrfToken(demoCookie));
     expect(detail.body.viewer.rsvpStatus).toBe('GOING');
   });
 
@@ -117,7 +118,7 @@ describe('Phase 11 Events (e2e)', () => {
 
     const list = await request(app.getHttpServer())
       .get(`/api/v1/events?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&view=month`)
-      .set('Cookie', demoCookie);
+      .set('Cookie', demoCookie).set('x-csrf-token', csrfToken(demoCookie));
     expect(list.status).toBe(200);
     expect(list.body.view).toBe('month');
     expect(list.body.items.length).toBeGreaterThan(0);
@@ -131,7 +132,7 @@ describe('Phase 11 Events (e2e)', () => {
     const endsAt = new Date(Date.now() + 27 * 60 * 60 * 1000).toISOString();
     const created = await request(app.getHttpServer())
       .post('/api/v1/events')
-      .set('Cookie', adminCookie)
+      .set('Cookie', adminCookie).set('x-csrf-token', csrfToken(adminCookie))
       .send({
         title: 'Soon Event',
         description: 'Reminder test.',
@@ -143,7 +144,7 @@ describe('Phase 11 Events (e2e)', () => {
 
     await request(app.getHttpServer())
       .put(`/api/v1/events/${eventId}/rsvp`)
-      .set('Cookie', demoCookie)
+      .set('Cookie', demoCookie).set('x-csrf-token', csrfToken(demoCookie))
       .send({ status: 'MAYBE' });
 
     await prisma.eventReminder.updateMany({

@@ -50,6 +50,12 @@ export class BroadcastsController {
     return this.broadcasts.create(req.user.id, body);
   }
 
+  @Get()
+  @AdminPermission('broadcast.read')
+  list(@Req() req: Request & { user: { id: string } }, @Query('limit') limit?: string) {
+    return this.broadcasts.list(req.user.id, { limit: limit ? Number(limit) : undefined });
+  }
+
   @Get(':id')
   @AdminPermission('broadcast.read')
   get(@Req() req: Request & { user: { id: string } }, @Param('id') id: string) {

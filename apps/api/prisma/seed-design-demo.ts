@@ -1,4 +1,6 @@
 import { createHash } from 'crypto';
+import { mkdirSync, writeFileSync } from 'fs';
+import { join } from 'path';
 import type { PrismaClient } from '@prisma/client';
 
 type SeedCtx = {
@@ -563,19 +565,13 @@ export async function seedDesignDemo(prisma: PrismaClient, ctx: SeedCtx) {
     },
   });
 
+  await prisma.wellnessCheckin.deleteMany({ where: { userId: demoUserId } });
   for (let i = 0; i < 7; i++) {
     const date = daysAgo(6 - i, now);
-    const localDate = new Date(date.toISOString().slice(0, 10));
+    const localDate = new Date(`${date.toISOString().slice(0, 10)}T00:00:00.000Z`);
     const checkinId = `00000000-0000-8000-8000-00000000010${i}`;
-    await prisma.wellnessCheckin.upsert({
-      where: {
-        userId_localDate: {
-          userId: demoUserId,
-          localDate,
-        },
-      },
-      update: { mood: 2 + (i % 4) },
-      create: {
+    await prisma.wellnessCheckin.create({
+      data: {
         id: checkinId,
         userId: demoUserId,
         mood: 2 + (i % 4),
@@ -638,5 +634,75 @@ export async function seedDesignDemo(prisma: PrismaClient, ctx: SeedCtx) {
     },
   });
 
-  console.log('Design demo data seeded: members, circles, posts, messages, events, resources.');
+
+  // Ephemeral moments (stories) for connections so the rail/viewer can be tested.
+  const mediaRoot = process.env.MEDIA_ROOT ?? join(process.cwd(), '.media');
+  const tinyJpeg = Buffer.from([
+    0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00,
+    0xff, 0xdb, 0x00, 0x43, 0x00, 0x08, 0x06, 0x06, 0x07, 0x06, 0x05, 0x08, 0x07, 0x07, 0x07, 0x09, 0x09, 0x08, 0x0a, 0x0c,
+    0x14, 0x0d, 0x0c, 0x0b, 0x0b, 0x0c, 0x19, 0x12, 0x13, 0x0f, 0x14, 0x1d, 0x1a, 0x1f, 0x1e, 0x1d, 0x1a, 0x1c, 0x1c, 0x20,
+    0x24, 0x2e, 0x27, 0x20, 0x22, 0x2c, 0x23, 0x1c, 0x1c, 0x28, 0x37, 0x29, 0x2c, 0x30, 0x31, 0x34, 0x34, 0x34, 0x1f, 0x27,
+    0x39, 0x3d, 0x38, 0x32, 0x3c, 0x2e, 0x33, 0x34, 0x32, 0xff, 0xc0, 0x00, 0x0b, 0x08, 0x00, 0x01, 0x00, 0x01, 0x01, 0x01,
+    0x11, 0x00, 0xff, 0xc4, 0x00, 0x14, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x08, 0xff, 0xc4, 0x00, 0x14, 0x10, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0xda, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3f, 0x00, 0x7f, 0xbf, 0xff, 0xd9,
+  ]);
+
+  async function upsertStory(id: string, authorUserId: string, hoursOld: number, caption: string | null) {
+    const mediaId = `00000000-0000-b000-8000-${id.slice(-12)}`;
+    const objectKey = `dev/${authorUserId}/story-${id.slice(-8)}`;
+    mkdirSync(join(mediaRoot, 'dev', authorUserId), { recursive: true });
+    writeFileSync(join(mediaRoot, objectKey), tinyJpeg);
+
+    await prisma.mediaAsset.upsert({
+      where: { id: mediaId },
+      update: {
+        status: 'READY',
+        purpose: 'STORY_IMAGE',
+        objectKey,
+        declaredMime: 'image/jpeg',
+        detectedMime: 'image/jpeg',
+        byteSize: BigInt(tinyJpeg.length),
+        verifiedAt: now,
+        deletedAt: null,
+      },
+      create: {
+        id: mediaId,
+        ownerUserId: authorUserId,
+        purpose: 'STORY_IMAGE',
+        status: 'READY',
+        objectKey,
+        declaredMime: 'image/jpeg',
+        detectedMime: 'image/jpeg',
+        byteSize: BigInt(tinyJpeg.length),
+        verifiedAt: now,
+        originalFilename: 'story.jpg',
+      },
+    });
+
+    await prisma.story.upsert({
+      where: { id },
+      update: {
+        mediaId,
+        caption,
+        expiresAt: new Date(now.getTime() + 20 * HOUR),
+        deletedAt: null,
+        createdAt: hoursAgo(hoursOld, now),
+      },
+      create: {
+        id,
+        authorUserId,
+        mediaId,
+        caption,
+        expiresAt: new Date(now.getTime() + 20 * HOUR),
+        createdAt: hoursAgo(hoursOld, now),
+      },
+    });
+  }
+
+  await upsertStory('00000000-0000-c000-8000-000000000001', jordanId, 2, null);
+  await upsertStory('00000000-0000-c000-8000-000000000002', jordanId, 1, 'Checking in today');
+  await upsertStory('00000000-0000-c000-8000-000000000003', samId, 3, 'Village vibes');
+
+  console.log('Design demo data seeded: members, circles, posts, messages, events, resources, stories.');
 }

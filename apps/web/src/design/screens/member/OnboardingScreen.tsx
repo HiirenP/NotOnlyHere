@@ -84,6 +84,16 @@ export function OnboardingScreen({ account }: { account: AccountResponse }) {
     }
   }
 
+  async function skipSetup() {
+    setSaving(true);
+    try {
+      await fetch('/api/account/onboarding', { method: 'PATCH' });
+    } finally {
+      setSaving(false);
+      window.location.href = '/app/feed';
+    }
+  }
+
   const toggleCircle = (id: string) => {
     setSelectedCircles((current) => {
       if (current.includes(id)) return current.filter((circleId) => circleId !== id);
@@ -102,7 +112,7 @@ export function OnboardingScreen({ account }: { account: AccountResponse }) {
     <div className="min-h-screen bg-[#eff2f6] font-ui px-4 py-6 sm:py-10">
       <div className="max-w-4xl mx-auto">
         <header className="flex items-center justify-between gap-4 mb-8">
-          <DesignLink href="/app/feed" className="flex items-center gap-3">
+          <div className="flex items-center gap-3">
             <span className="w-10 h-10 rounded-xl overflow-hidden shadow-sm">
               <img
                 src="/favicon.png"
@@ -111,10 +121,15 @@ export function OnboardingScreen({ account }: { account: AccountResponse }) {
               />
             </span>
             <span className="text-sm font-bold text-[#14191e] hidden sm:inline">NotOnlyHere</span>
-          </DesignLink>
-          <DesignLink href="/app/feed" className="text-xs font-semibold text-[#676a79] hover:text-[#0f6fec]">
+          </div>
+          <button
+            type="button"
+            onClick={() => void skipSetup()}
+            disabled={saving}
+            className="text-xs font-semibold text-[#676a79] hover:text-[#0f6fec] disabled:opacity-50"
+          >
             Skip for now
-          </DesignLink>
+          </button>
         </header>
 
         <div className="mb-6">
@@ -215,7 +230,9 @@ export function OnboardingScreen({ account }: { account: AccountResponse }) {
                       </span>
                       <span className="block p-3">
                         <span className="block text-sm font-bold text-[#14191e]">{circle.name}</span>
-                        <span className="block text-xs text-[#676a79] mt-1 leading-relaxed line-clamp-2">{circle.description}</span>
+                        <span className="block text-xs text-[#676a79] mt-1 leading-relaxed line-clamp-2">
+                          {circle.identityLine ?? circle.description}
+                        </span>
                         <span className="flex items-center gap-1 mt-2 text-[10px] text-[#a1a5b3]">
                           <Users size={11} /> {circle.members.toLocaleString()} members
                         </span>

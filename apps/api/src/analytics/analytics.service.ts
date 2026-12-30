@@ -16,6 +16,20 @@ const FUNNEL_STEPS = [
   { key: 'circle.first_joined', label: 'Join circle' },
 ] as const;
 
+const DASHBOARD_METRIC_KEYS = [
+  'engagement',
+  'profile_views',
+  'impressions',
+  'reach',
+  'dau',
+  'mau',
+  'signups',
+  'organic_signups',
+  'paid_signups',
+  'churned',
+] as const;
+const DASHBOARD_DIMENSION_METRICS = ['device_share', 'location_share', 'age_share'] as const;
+
 function hashIdentifier(value: string) {
   return createHash('sha256').update(value).digest();
 }
@@ -116,11 +130,66 @@ export class AnalyticsService {
           },
         });
       });
+      await this.recordDashboardMetrics(input.eventKey, occurredAt, properties);
+      await this.computeDailyAggregates(startOfUtcDay(occurredAt));
       return { ok: true, duplicate: false };
     } catch (error) {
       const existing = await this.prisma.analyticsEventDedup.findUnique({ where: { id: input.dedupId } });
       if (existing) return { ok: true, duplicate: true };
       throw error;
+    }
+  }
+
+  private async incrementMetric(
+    metricDate: Date,
+    metricKey: string,
+    amount = 1,
+    dimensionKey = 'all',
+    dimensionValue = 'all',
+  ) {
+    await this.prisma.analyticsDailyAggregate.upsert({
+      where: {
+        metricDate_metricKey_dimensionKey_dimensionValue: {
+          metricDate,
+          metricKey,
+          dimensionKey,
+          dimensionValue,
+        },
+      },
+      update: {
+        valueNumeric: { increment: amount },
+        computedAt: new Date(),
+        sourceWindowEnd: new Date(),
+      },
+      create: {
+        metricDate,
+        metricKey,
+        dimensionKey,
+        dimensionValue,
+        valueNumeric: amount,
+        sourceWindowEnd: new Date(),
+      },
+    });
+  }
+
+  private async recordDashboardMetrics(
+    eventKey: string,
+    occurredAt: Date,
+    properties: Record<string, unknown>,
+  ) {
+    const metricDate = startOfUtcDay(occurredAt);
+    await this.incrementMetric(metricDate, 'engagement');
+    if (eventKey === 'page.view') {
+      await this.incrementMetric(metricDate, 'impressions');
+      await this.incrementMetric(metricDate, 'reach');
+      const path = typeof properties.path === 'string' ? properties.path : '';
+      if (path.includes('/profile')) {
+        await this.incrementMetric(metricDate, 'profile_views');
+      }
+    }
+    if (eventKey === 'auth.register_completed') {
+      await this.incrementMetric(metricDate, 'signups');
+      await this.incrementMetric(metricDate, 'organic_signups');
     }
   }
 
@@ -246,6 +315,68 @@ export class AnalyticsService {
             value: Number(latest.valueNumeric),
           }
         : null,
+    };
+  }
+
+  async getDashboardOverview(userId: string, filters: { from?: string; to?: string }) {
+    await this.assertCanRead(userId);
+    const { from, to } = this.parseRange(filters);
+
+    const rows = await this.prisma.analyticsDailyAggregate.findMany({
+      where: {
+        metricDate: { gte: startOfUtcDay(from), lte: to },
+        metricKey: { in: [...DASHBOARD_METRIC_KEYS, ...DASHBOARD_DIMENSION_METRICS] },
+      },
+      orderBy: { metricDate: 'asc' },
+    });
+
+    const totals: Record<string, number> = {};
+    const latest: Record<string, { metricDate: string; value: number }> = {};
+    const series: Record<string, { metricDate: string; value: number }[]> = {};
+    for (const key of DASHBOARD_METRIC_KEYS) {
+      totals[key] = 0;
+      series[key] = [];
+    }
+
+    const dimensionSums: Record<string, Map<string, number>> = {};
+    for (const key of DASHBOARD_DIMENSION_METRICS) dimensionSums[key] = new Map();
+
+    for (const row of rows) {
+      const value = Number(row.valueNumeric);
+      const metricDate = row.metricDate.toISOString().slice(0, 10);
+      if ((DASHBOARD_METRIC_KEYS as readonly string[]).includes(row.metricKey)) {
+        if (row.dimensionKey !== 'all') continue;
+        totals[row.metricKey] += value;
+        series[row.metricKey].push({ metricDate, value });
+        latest[row.metricKey] = { metricDate, value };
+      } else if (row.dimensionKey !== 'all') {
+        const sums = dimensionSums[row.metricKey];
+        sums.set(row.dimensionValue, (sums.get(row.dimensionValue) ?? 0) + value);
+      }
+    }
+
+    const breakdown = (key: string) => {
+      const entries = [...dimensionSums[key].entries()];
+      const total = entries.reduce((sum, [, value]) => sum + value, 0);
+      return entries
+        .map(([value, amount]) => ({
+          value,
+          total: amount,
+          percent: total > 0 ? Math.round((amount / total) * 1000) / 10 : 0,
+        }))
+        .sort((a, b) => b.total - a.total);
+    };
+
+    return {
+      range: { from: from.toISOString(), to: to.toISOString() },
+      totals,
+      latest,
+      series,
+      dimensions: {
+        device_share: breakdown('device_share'),
+        location_share: breakdown('location_share'),
+        age_share: breakdown('age_share'),
+      },
     };
   }
 

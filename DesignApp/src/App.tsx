@@ -13,6 +13,7 @@ import {
   AdminUsersScreen,
 } from '@/screens/admin/AdminScreens';
 import { ComposerScreen, FeedScreen, PostDetailScreen, SearchScreen } from '@/screens/member/CommunityScreens';
+import { OnboardingScreen } from '@/screens/member/OnboardingScreen';
 import {
   CircleDetailScreen,
   CirclesScreen,
@@ -40,6 +41,7 @@ export default function App() {
       <Route path="/design/auth/verify-email" element={<VerifyEmailScreen />} />
       <Route path="/design/auth/forgot-password" element={<ForgotPasswordScreen />} />
 
+      <Route path="/design/app/onboarding" element={<OnboardingScreen />} />
       <Route path="/design/app/feed" element={<FeedScreen />} />
       <Route path="/design/app/composer" element={<ComposerScreen />} />
       <Route path="/design/app/post" element={<PostDetailScreen />} />

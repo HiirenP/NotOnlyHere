@@ -1,0 +1,13 @@
+import { Module } from '@nestjs/common';
+import { AuthModule } from '../auth/auth.module';
+import { MediaService } from '../media/media.service';
+import { StoriesController } from './stories.controller';
+import { StoriesService } from './stories.service';
+
+@Module({
+  imports: [AuthModule],
+  controllers: [StoriesController],
+  providers: [StoriesService, MediaService],
+  exports: [StoriesService],
+})
+export class StoriesModule {}

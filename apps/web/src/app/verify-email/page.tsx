@@ -1,10 +1,9 @@
 'use client';
 
-import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
-import { Button } from '@notonlyhere/ui';
+import { AppLink } from '@/components/AppLink';
 import { AuthPageShell } from '@/components/auth/AuthPageShell';
+import { useSearchParams } from 'next/navigation';
 
 function VerifyEmailContent() {
   const searchParams = useSearchParams();
@@ -24,7 +23,7 @@ function VerifyEmailContent() {
         const data = await res.json().catch(() => ({}));
         if (res.ok) {
           setStatus('success');
-          setMessage('Your email is verified. You can sign in now.');
+          setMessage('Your email is verified. Sign in to continue your welcome setup.');
         } else {
           setStatus('error');
           setMessage(data.detail ?? data.message ?? 'This link is invalid or expired.');
@@ -47,26 +46,50 @@ function VerifyEmailContent() {
   }
 
   return (
-    <div className="w-full max-w-md surface-card p-8 text-center animate-fade-up">
-      <h1 className="font-display text-3xl uppercase mb-3">
+    <div className="w-full max-w-md bg-white border border-[#e8eaed] rounded-2xl shadow-[0_8px_30px_rgba(20,25,30,0.08)] p-8 sm:p-10 text-center">
+      <div className="w-16 h-16 mx-auto mb-5 rounded-full bg-[#0f6fec]/10 flex items-center justify-center text-3xl">
+        {status === 'success' ? '✓' : '✉️'}
+      </div>
+      <h1 className="text-2xl sm:text-[28px] font-bold text-[#14191e] tracking-tight mb-2">
         {status === 'success' ? 'Email verified' : 'Check your email'}
       </h1>
       {token ? (
-        <p className="font-mono text-sm text-foreground-600 mb-6">{message}</p>
+        <p className="text-sm text-[#676a79] mb-6 leading-relaxed">{message || 'Verifying your email…'}</p>
       ) : (
-        <p className="font-mono text-sm text-foreground-600 mb-6">
-          We sent a verification link{email ? ` to ${email}` : ''}. The link expires in 24 hours.
-        </p>
+        <>
+          <p className="text-sm text-[#676a79] mb-3 leading-relaxed">
+            We sent a verification link{email ? <> to <strong className="text-[#14191e]">{email}</strong></> : ''}. The
+            link expires in 24 hours.
+          </p>
+          <p className="text-xs text-[#a1a5b3] mb-6 leading-relaxed">
+            Don&apos;t see it? Check spam or promotions, then use Resend below.
+          </p>
+        </>
       )}
+
       {status === 'success' ? (
-        <Link href="/login?returnTo=/app/onboarding" className="gradient-btn inline-block font-mono text-xs uppercase tracking-wider text-background-50 px-5 py-3">
-          Sign in
-        </Link>
+        <AppLink
+          href="/login?returnTo=/app/onboarding"
+          className="inline-flex w-full items-center justify-center py-3 px-4 rounded-xl text-sm font-bold bg-[#0f6fec] hover:bg-[#0d5ed4] text-white transition-colors"
+        >
+          Continue to sign in
+        </AppLink>
       ) : (
-        <Button variant="secondary" fullWidth onClick={resend} disabled={!email}>
+        <button
+          type="button"
+          onClick={() => void resend()}
+          disabled={!email}
+          className="w-full py-3 px-4 rounded-xl text-sm font-semibold bg-[#0f6fec]/10 hover:bg-[#0f6fec]/15 text-[#0f6fec] transition-colors disabled:opacity-50"
+        >
           Resend email
-        </Button>
+        </button>
       )}
+
+      <p className="text-sm text-center text-[#676a79] mt-7">
+        <AppLink href="/login" className="font-semibold text-[#0f6fec] hover:underline">
+          Back to sign in
+        </AppLink>
+      </p>
     </div>
   );
 }
@@ -74,7 +97,7 @@ function VerifyEmailContent() {
 export default function VerifyEmailPage() {
   return (
     <AuthPageShell>
-      <Suspense fallback={<div className="font-ui text-sm text-[#676a79]">Loading...</div>}>
+      <Suspense fallback={<div className="font-ui text-sm text-[#676a79]">Loading…</div>}>
         <VerifyEmailContent />
       </Suspense>
     </AuthPageShell>

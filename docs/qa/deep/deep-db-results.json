@@ -1,0 +1,283 @@
+{
+  "generatedAt": "2026-12-19T12:28:36.663Z",
+  "totals": {
+    "pass": 11,
+    "fail": 3,
+    "info": 9
+  },
+  "findings": [
+    {
+      "id": "DB-USER-DISP",
+      "name": "disposable account status",
+      "status": "FAIL",
+      "detail": null
+    },
+    {
+      "id": "DB-ANON-POST",
+      "name": "anonymous posts have null authorUserId",
+      "status": "PASS",
+      "detail": {
+        "count": 0
+      }
+    },
+    {
+      "id": "DB-ANON-MAP",
+      "name": "active anonymous posts have author map",
+      "status": "PASS",
+      "detail": {
+        "count": 0
+      }
+    },
+    {
+      "id": "DB-NAMED-AUTHOR",
+      "name": "active named posts have authorUserId",
+      "status": "PASS",
+      "detail": {
+        "count": 0
+      }
+    },
+    {
+      "id": "DB-CIRCLE-COUNT",
+      "name": "circle.memberCount matches ACTIVE members",
+      "status": "FAIL",
+      "detail": [
+        {
+          "id": "00000000-0000-5000-8000-000000000014",
+          "name": "Work Stress",
+          "stored": 3,
+          "actual": 4,
+          "status": "ACTIVE"
+        },
+        {
+          "id": "00000000-0000-5000-8000-000000000001",
+          "name": "Wellness Circle",
+          "stored": 2,
+          "actual": 1,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "id": "DB-ORPHAN-CMT",
+      "name": "no orphan comments",
+      "status": "PASS",
+      "detail": {
+        "count": 0
+      }
+    },
+    {
+      "id": "DB-ORPHAN-REACT",
+      "name": "no orphan post reactions",
+      "status": "PASS",
+      "detail": {
+        "count": 0
+      }
+    },
+    {
+      "id": "DB-DUP-REACT",
+      "name": "no duplicate post reactions",
+      "status": "PASS",
+      "detail": {
+        "count": 0
+      }
+    },
+    {
+      "id": "DB-DUP-BM",
+      "name": "no duplicate bookmarks",
+      "status": "PASS",
+      "detail": {
+        "count": 0
+      }
+    },
+    {
+      "id": "DB-OUTBOX-CIRCLE",
+      "name": "circle outbox events handled or pending",
+      "status": "FAIL",
+      "detail": [
+        {
+          "_count": {
+            "_all": 6
+          },
+          "eventType": "circle.membership_requested",
+          "status": "DEAD"
+        }
+      ]
+    },
+    {
+      "id": "DB-OUTBOX-DEAD",
+      "name": "dead outbox inventory",
+      "status": "INFO",
+      "detail": [
+        {
+          "_count": {
+            "_all": 6
+          },
+          "eventType": "circle.membership_requested",
+          "status": "DEAD",
+          "lastErrorCode": "UNKNOWN_EVENT_TYPE"
+        }
+      ]
+    },
+    {
+      "id": "DB-OUTBOX-STUCK",
+      "name": "no long-stuck PROCESSING outbox rows",
+      "status": "PASS",
+      "detail": {
+        "pendingStuck": 0
+      }
+    },
+    {
+      "id": "DB-SESS-EXP",
+      "name": "expired sessions inventory",
+      "status": "INFO",
+      "detail": {
+        "sessionsExpiredActive": 0
+      }
+    },
+    {
+      "id": "DB-CMT-ON-DELETED",
+      "name": "active comments remaining on deleted posts",
+      "status": "INFO",
+      "detail": {
+        "deletedPostsActiveComments": 2
+      }
+    },
+    {
+      "id": "DB-CMT-REACT",
+      "name": "comment_reactions row count (schema unused by API)",
+      "status": "INFO",
+      "detail": {
+        "commentReactions": 0
+      }
+    },
+    {
+      "id": "DB-PAID",
+      "name": "published paid resources",
+      "status": "INFO",
+      "detail": [
+        {
+          "id": "fad9b3c6-fc2f-4a54-90e6-c24be229d7fe",
+          "slug": "deep-fu-1797683282313-paid-ba81b7",
+          "title": "DEEP-FU-1797683282313 paid"
+        },
+        {
+          "id": "a2957459-9c3c-4039-91a9-0d7602006f0a",
+          "slug": "deep-audit-1797683209167-paid-resource-cecce9",
+          "title": "DEEP-AUDIT-1797683209167 paid resource"
+        },
+        {
+          "id": "00000000-0000-5000-8000-000000000011",
+          "slug": "deep-dive-workbook",
+          "title": "Deep Dive Workbook"
+        }
+      ]
+    },
+    {
+      "id": "DB-ENT",
+      "name": "active resource entitlements",
+      "status": "INFO",
+      "detail": {
+        "entitlements": 0
+      }
+    },
+    {
+      "id": "DB-WELL-NONCE",
+      "name": "encrypted notes have nonce",
+      "status": "PASS",
+      "detail": {
+        "count": 0
+      }
+    },
+    {
+      "id": "DB-DON-PUBLIC",
+      "name": "donations have publicId",
+      "status": "PASS",
+      "detail": {
+        "count": 0
+      }
+    },
+    {
+      "id": "DB-USERS",
+      "name": "user status counts",
+      "status": "INFO",
+      "detail": [
+        {
+          "_count": {
+            "_all": 7
+          },
+          "status": "PENDING_VERIFICATION"
+        },
+        {
+          "_count": {
+            "_all": 1
+          },
+          "status": "ANONYMIZED"
+        },
+        {
+          "_count": {
+            "_all": 1
+          },
+          "status": "BANNED"
+        },
+        {
+          "_count": {
+            "_all": 1
+          },
+          "status": "SUSPENDED"
+        },
+        {
+          "_count": {
+            "_all": 13
+          },
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "id": "DB-CLEAN-POSTS",
+      "name": "deep-audit posts cleaned up",
+      "status": "INFO",
+      "detail": {
+        "leftoverPosts": 1
+      }
+    },
+    {
+      "id": "DB-CLEAN-CIRCLES",
+      "name": "deep-audit circles archived",
+      "status": "PASS",
+      "detail": {
+        "leftoverCircles": 0
+      }
+    },
+    {
+      "id": "DB-COUNTS",
+      "name": "core model counts",
+      "status": "INFO",
+      "detail": {
+        "user": 23,
+        "credential": 23,
+        "profile": 22,
+        "session": 758,
+        "sessionFamily": 758,
+        "post": 32,
+        "comment": 6,
+        "circle": 15,
+        "circleMember": 27,
+        "conversation": 4,
+        "message": 6,
+        "notification": 23,
+        "wellnessCheckin": 7,
+        "event": 7,
+        "resource": 8,
+        "donation": 9,
+        "blogPost": 9,
+        "story": 4,
+        "mediaAsset": 6,
+        "outboxEvent": 368,
+        "analyticsEvent": 136,
+        "contentReport": 4,
+        "aiConversation": 3
+      }
+    }
+  ]
+}

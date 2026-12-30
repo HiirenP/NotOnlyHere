@@ -9,14 +9,37 @@ export function TCard({ children, className, padding = true }: { children: React
   );
 }
 
-export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
+export function PageHeader({
+  title,
+  subtitle,
+  action,
+  backHref,
+  backLabel = 'Settings',
+}: {
+  title: string;
+  subtitle?: string;
+  action?: ReactNode;
+  backHref?: string;
+  backLabel?: string;
+}) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-      <div>
-        <h1 className="text-xl font-bold text-[#14191e]">{title}</h1>
-        {subtitle && <p className="text-sm text-[#676a79] mt-1">{subtitle}</p>}
+    <div className="mb-5">
+      {backHref ? (
+        <a
+          href={backHref}
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0f6fec] hover:underline mb-2"
+        >
+          <span aria-hidden="true">←</span>
+          {backLabel}
+        </a>
+      ) : null}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold text-[#14191e]">{title}</h1>
+          {subtitle && <p className="text-sm text-[#676a79] mt-1">{subtitle}</p>}
+        </div>
+        {action}
       </div>
-      {action}
     </div>
   );
 }

@@ -1,4 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { AuditService } from '../audit/audit.service';
+import { takeDownContent } from '../moderation/takedown.util';
 import { PrismaService } from '../prisma/prisma.service';
 
 const REPORT_STATUSES = ['OPEN', 'REVIEWED', 'DISMISSED', 'ACTIONED'] as const;
@@ -6,7 +8,10 @@ type ReportStatus = (typeof REPORT_STATUSES)[number];
 
 @Injectable()
 export class ReportsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
 
   async create(
     reporterUserId: string,
@@ -111,15 +116,30 @@ export class ReportsService {
     });
     if (!existing) throw new NotFoundException({ code: 'NOT_FOUND', message: 'Report not found.' });
 
-    const updated = await this.prisma.contentReport.update({
-      where: { id },
-      data: {
-        status,
-        reviewedByUserId: reviewerUserId,
-        reviewedAt: new Date(),
-        resolutionNote: body.resolutionNote?.trim().slice(0, 2000) || null,
-      },
-      include: { reporter: { include: { profile: true } } },
+    let tookDown = false;
+    const updated = await this.prisma.$transaction(async (tx) => {
+      if (status === 'ACTIONED' && (existing.targetType === 'post' || existing.targetType === 'comment')) {
+        tookDown = await takeDownContent(tx, { type: existing.targetType, id: existing.targetId });
+      }
+      return tx.contentReport.update({
+        where: { id },
+        data: {
+          status,
+          reviewedByUserId: reviewerUserId,
+          reviewedAt: new Date(),
+          resolutionNote: body.resolutionNote?.trim().slice(0, 2000) || null,
+        },
+        include: { reporter: { include: { profile: true } } },
+      });
+    });
+
+    await this.audit.record({
+      actorUserId: reviewerUserId,
+      action: `report.${status.toLowerCase()}`,
+      targetType: 'content_report',
+      targetId: id,
+      result: 'SUCCESS',
+      metadata: { reportedTargetType: existing.targetType, reportedTargetId: existing.targetId, tookDown },
     });
 
     return this.serializeAdmin(updated);

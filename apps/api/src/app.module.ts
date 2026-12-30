@@ -21,14 +21,16 @@ import { ResourcesModule } from './resources/resources.module';
 import { ProfilesModule } from './profiles/profiles.module';
 import { ReferralsModule } from './referrals/referrals.module';
 import { ReportsModule } from './reports/reports.module';
+import { StoriesModule } from './stories/stories.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { RequestIdMiddleware } from './common/request-id.middleware';
+import { CsrfMiddleware } from './auth/csrf.middleware';
 
 @Module({
-  imports: [PrismaModule, HealthModule, AuthModule, AccountModule, OutboxModule, ProfilesModule, FeedModule, AnonymousModule, AdminModule, CirclesModule, MessagingModule, NotificationsModule, WellnessModule, EventsModule, AiModule, ModerationModule, ResourcesModule, PaymentsModule, BlogModule, AnalyticsModule, MigrationModule, ReferralsModule, ReportsModule],
+  imports: [PrismaModule, HealthModule, AuthModule, AccountModule, OutboxModule, ProfilesModule, FeedModule, AnonymousModule, AdminModule, CirclesModule, MessagingModule, NotificationsModule, WellnessModule, EventsModule, AiModule, ModerationModule, ResourcesModule, PaymentsModule, BlogModule, AnalyticsModule, MigrationModule, ReferralsModule, ReportsModule, StoriesModule],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(RequestIdMiddleware).forRoutes('*');
+    consumer.apply(RequestIdMiddleware, CsrfMiddleware).forRoutes('*');
   }
 }

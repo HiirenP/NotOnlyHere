@@ -24,7 +24,7 @@ async function login(page) {
   await page.getByLabel(/^password$/i).fill(PASSWORD);
   await Promise.all([
     page.waitForURL(/\/app(\/|$)/, { timeout: 20000 }),
-    page.getByRole('button', { name: /log in/i }).click(),
+    page.getByRole('button', { name: /sign in|log in/i }).click(),
   ]);
 }
 
@@ -42,7 +42,7 @@ async function run() {
     else fail('Feed API empty', '');
 
     await page.goto(`${BASE}/app/feed`, { waitUntil: 'networkidle' });
-    if (await page.getByText(/Share your thoughts/i).count()) pass('Feed shows create post card');
+    if (await page.getByText(/Share your thoughts|one true sentence/i).count()) pass('Feed shows create post card');
     else fail('Feed missing create post card', '');
 
     const circlesRes = await page.request.get(`${BASE}/api/circles`);

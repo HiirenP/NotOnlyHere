@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { csrfToken } from './csrf';
 import { AppModule } from '../src/app.module';
 import { CircleInvitesService } from '../src/circles/circle-invites.service';
 import { PrismaService } from '../src/prisma/prisma.service';
@@ -62,7 +63,7 @@ describe('Phase 6 Circles (e2e)', () => {
     const cookie = await login(app, 'member2@notonlyhere.local');
     const response = await request(app.getHttpServer())
       .get('/api/v1/circles?limit=50')
-      .set('Cookie', cookie);
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie));
     expect(response.status).toBe(200);
     const ids = response.body.items.map((item: { id: string }) => item.id);
     expect(ids).toContain(OPEN_CIRCLE);
@@ -74,7 +75,7 @@ describe('Phase 6 Circles (e2e)', () => {
     const cookie = await login(app, 'member2@notonlyhere.local');
     const joined = await request(app.getHttpServer())
       .post(`/api/v1/circles/${OPEN_CIRCLE}/membership`)
-      .set('Cookie', cookie);
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie));
     expect([200, 201]).toContain(joined.status);
     expect(joined.body.status).toBe('ACTIVE');
   });
@@ -83,7 +84,7 @@ describe('Phase 6 Circles (e2e)', () => {
     const cookie = await login(app, 'member2@notonlyhere.local');
     const response = await request(app.getHttpServer())
       .post(`/api/v1/circles/${APPROVAL_CIRCLE}/membership`)
-      .set('Cookie', cookie);
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie));
     expect([200, 201]).toContain(response.status);
     expect(response.body.status).toBe('PENDING');
   });
@@ -92,7 +93,7 @@ describe('Phase 6 Circles (e2e)', () => {
     const cookie = await login(app, 'member2@notonlyhere.local');
     const response = await request(app.getHttpServer())
       .post(`/api/v1/circles/${OPEN_CIRCLE}/membership`)
-      .set('Cookie', cookie);
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie));
     expect(response.status).toBe(409);
   });
 
@@ -102,13 +103,13 @@ describe('Phase 6 Circles (e2e)', () => {
     const cookie = await login(app, 'member2@notonlyhere.local');
     const accepted = await request(app.getHttpServer())
       .post(`/api/v1/circle-invites/${token}/accept`)
-      .set('Cookie', cookie);
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie));
     expect([200, 201]).toContain(accepted.status);
     expect(accepted.body.circleId).toBe(HIDDEN_CIRCLE);
 
     const detail = await request(app.getHttpServer())
       .get(`/api/v1/circles/${HIDDEN_CIRCLE}`)
-      .set('Cookie', cookie);
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie));
     expect(detail.status).toBe(200);
   });
 
@@ -127,7 +128,7 @@ describe('Phase 6 Circles (e2e)', () => {
     const cookie = await login(app, 'member2@notonlyhere.local');
     const response = await request(app.getHttpServer())
       .post(`/api/v1/circle-invites/${token}/accept`)
-      .set('Cookie', cookie);
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie));
     expect(response.status).toBe(400);
     expect(response.body.code).toBe('INVITE_EXPIRED');
   });
@@ -136,7 +137,7 @@ describe('Phase 6 Circles (e2e)', () => {
     const cookie = await login(app, 'demo@notonlyhere.local');
     const response = await request(app.getHttpServer())
       .delete(`/api/v1/circles/${HIDDEN_CIRCLE}/membership`)
-      .set('Cookie', cookie);
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie));
     expect(response.status).toBe(403);
     expect(response.body.code).toBe('LAST_ADMIN');
   });
@@ -146,7 +147,7 @@ describe('Phase 6 Circles (e2e)', () => {
     const cookie = await login(app, 'member2@notonlyhere.local');
     const response = await request(app.getHttpServer())
       .get(`/api/v1/circles/${OPEN_CIRCLE}/members`)
-      .set('Cookie', cookie);
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie));
     expect(response.status).toBe(404);
   });
 });

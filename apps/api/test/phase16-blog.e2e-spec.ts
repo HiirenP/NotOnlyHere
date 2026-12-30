@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { csrfToken } from './csrf';
 import { AppModule } from '../src/app.module';
 import { BlogService } from '../src/blog/blog.service';
 import { PrismaService } from '../src/prisma/prisma.service';
@@ -60,7 +61,7 @@ describe('Phase 16 Blog (e2e)', () => {
 
     const draft = await request(app.getHttpServer())
       .post('/api/v1/admin/blogs')
-      .set('Cookie', adminCookie)
+      .set('Cookie', adminCookie).set('x-csrf-token', csrfToken(adminCookie))
       .send({
         title: 'Draft Story',
         excerpt: 'Not visible yet',
@@ -76,7 +77,7 @@ describe('Phase 16 Blog (e2e)', () => {
 
     const published = await request(app.getHttpServer())
       .post(`/api/v1/admin/blogs/${draft.body.id}/publish`)
-      .set('Cookie', adminCookie);
+      .set('Cookie', adminCookie).set('x-csrf-token', csrfToken(adminCookie));
     expect([200, 201]).toContain(published.status);
 
     const visible = await request(app.getHttpServer()).get('/api/v1/blogs');
@@ -91,7 +92,7 @@ describe('Phase 16 Blog (e2e)', () => {
     const adminCookie = await login(app, 'admin@notonlyhere.local');
     const created = await request(app.getHttpServer())
       .post('/api/v1/admin/blogs')
-      .set('Cookie', adminCookie)
+      .set('Cookie', adminCookie).set('x-csrf-token', csrfToken(adminCookie))
       .send({
         title: 'Scheduled Story',
         excerpt: 'Future post',
@@ -119,7 +120,7 @@ describe('Phase 16 Blog (e2e)', () => {
 
     const created = await request(app.getHttpServer())
       .post('/api/v1/admin/blogs')
-      .set('Cookie', adminCookie)
+      .set('Cookie', adminCookie).set('x-csrf-token', csrfToken(adminCookie))
       .send({
         title: 'Tips & Tricks <script>',
         excerpt: 'Read about "community" & care',
@@ -127,7 +128,7 @@ describe('Phase 16 Blog (e2e)', () => {
       });
     await request(app.getHttpServer())
       .post(`/api/v1/admin/blogs/${created.body.id}/publish`)
-      .set('Cookie', adminCookie);
+      .set('Cookie', adminCookie).set('x-csrf-token', csrfToken(adminCookie));
 
     const rss = await request(app.getHttpServer()).get('/api/v1/blogs/rss.xml');
     expect(rss.status).toBe(200);
@@ -137,7 +138,7 @@ describe('Phase 16 Blog (e2e)', () => {
 
     const denied = await request(app.getHttpServer())
       .get('/api/v1/admin/blogs')
-      .set('Cookie', memberCookie);
+      .set('Cookie', memberCookie).set('x-csrf-token', csrfToken(memberCookie));
     expect(denied.status).toBe(403);
   });
 
@@ -145,7 +146,7 @@ describe('Phase 16 Blog (e2e)', () => {
     const adminCookie = await login(app, 'admin@notonlyhere.local');
     const created = await request(app.getHttpServer())
       .post('/api/v1/admin/blogs')
-      .set('Cookie', adminCookie)
+      .set('Cookie', adminCookie).set('x-csrf-token', csrfToken(adminCookie))
       .send({
         title: 'Versioned Post',
         excerpt: 'Version test',
@@ -155,7 +156,7 @@ describe('Phase 16 Blog (e2e)', () => {
 
     const stale = await request(app.getHttpServer())
       .patch(`/api/v1/admin/blogs/${created.body.id}`)
-      .set('Cookie', adminCookie)
+      .set('Cookie', adminCookie).set('x-csrf-token', csrfToken(adminCookie))
       .send({ bodyPlain: 'Updated body.', version: 99 });
     expect(stale.status).toBe(409);
   });

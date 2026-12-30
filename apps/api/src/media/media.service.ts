@@ -14,6 +14,7 @@ const IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 const MAX_COVER_BYTES = 5 * 1024 * 1024;
 const MAX_POST_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_STORY_IMAGE_BYTES = 5 * 1024 * 1024;
 
 function mediaRoot() {
   return process.env.MEDIA_ROOT ?? join(process.cwd(), '.media');
@@ -29,7 +30,7 @@ export class MediaService {
 
   private maxBytesForPurpose(purpose: MediaPurpose) {
     if (purpose === 'AVATAR') return MAX_AVATAR_BYTES;
-    if (purpose === 'POST_IMAGE') return MAX_POST_IMAGE_BYTES;
+    if (purpose === 'POST_IMAGE' || purpose === 'STORY_IMAGE') return MAX_STORY_IMAGE_BYTES;
     return MAX_COVER_BYTES;
   }
 
@@ -214,6 +215,29 @@ export class MediaService {
       });
       if (attached && attached.post.status === 'ACTIVE' && !attached.post.deletedAt) {
         return asset;
+      }
+    }
+
+    if (asset.purpose === 'STORY_IMAGE') {
+      const story = await this.prisma.story.findFirst({
+        where: {
+          mediaId,
+          deletedAt: null,
+          expiresAt: { gt: new Date() },
+        },
+      });
+      if (story) {
+        if (story.authorUserId === requesterId) return asset;
+        const connected = await this.prisma.connection.findFirst({
+          where: {
+            status: 'ACCEPTED',
+            OR: [
+              { requesterId: requesterId, addresseeId: story.authorUserId },
+              { requesterId: story.authorUserId, addresseeId: requesterId },
+            ],
+          },
+        });
+        if (connected) return asset;
       }
     }
 

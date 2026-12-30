@@ -5,6 +5,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { csrfToken } from './csrf';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 
@@ -37,12 +38,12 @@ describe('Phase 2 Social (e2e)', () => {
     const cookie = await login(app, 'demo@notonlyhere.local', 'Demo1234!');
     const current = await request(app.getHttpServer())
       .get('/api/v1/profiles/me')
-      .set('Cookie', cookie);
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie));
     expect(current.status).toBe(200);
 
     const updated = await request(app.getHttpServer())
       .patch('/api/v1/profiles/me')
-      .set('Cookie', cookie)
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie))
       .send({
         displayName: 'Demo Updated',
         bio: 'Phase 2 profile bio',
@@ -76,20 +77,20 @@ describe('Phase 2 Social (e2e)', () => {
 
     const requestConnection = await request(app.getHttpServer())
       .post('/api/v1/connections/requests')
-      .set('Cookie', demoCookie)
+      .set('Cookie', demoCookie).set('x-csrf-token', csrfToken(demoCookie))
       .send({ username: 'member2' });
     expect(requestConnection.status).toBe(201);
     expect(requestConnection.body.status).toBe('PENDING');
 
     const accept = await request(app.getHttpServer())
       .post(`/api/v1/connections/${requestConnection.body.id}/accept`)
-      .set('Cookie', member2Cookie);
+      .set('Cookie', member2Cookie).set('x-csrf-token', csrfToken(member2Cookie));
     expect(accept.status).toBe(201);
     expect(accept.body.status).toBe('ACCEPTED');
 
     const list = await request(app.getHttpServer())
       .get('/api/v1/connections')
-      .set('Cookie', demoCookie);
+      .set('Cookie', demoCookie).set('x-csrf-token', csrfToken(demoCookie));
     expect(list.status).toBe(200);
     expect(list.body.some((item: { status: string }) => item.status === 'ACCEPTED')).toBe(true);
   });
@@ -109,12 +110,12 @@ describe('Phase 2 Social (e2e)', () => {
 
     await request(app.getHttpServer())
       .post('/api/v1/connections/requests')
-      .set('Cookie', demoCookie)
+      .set('Cookie', demoCookie).set('x-csrf-token', csrfToken(demoCookie))
       .send({ username: 'member2' });
 
     const crossed = await request(app.getHttpServer())
       .post('/api/v1/connections/requests')
-      .set('Cookie', member2Cookie)
+      .set('Cookie', member2Cookie).set('x-csrf-token', csrfToken(member2Cookie))
       .send({ username: 'demo' });
 
     expect([200, 201]).toContain(crossed.status);
@@ -144,23 +145,23 @@ describe('Phase 2 Social (e2e)', () => {
 
     await request(app.getHttpServer())
       .post('/api/v1/connections/requests')
-      .set('Cookie', demoCookie)
+      .set('Cookie', demoCookie).set('x-csrf-token', csrfToken(demoCookie))
       .send({ username: 'member2' });
 
     await request(app.getHttpServer())
       .post('/api/v1/blocks')
-      .set('Cookie', member2Cookie)
+      .set('Cookie', member2Cookie).set('x-csrf-token', csrfToken(member2Cookie))
       .send({ username: 'demo' });
 
     const blockedRequest = await request(app.getHttpServer())
       .post('/api/v1/connections/requests')
-      .set('Cookie', demoCookie)
+      .set('Cookie', demoCookie).set('x-csrf-token', csrfToken(demoCookie))
       .send({ username: 'member2' });
     expect(blockedRequest.status).toBe(403);
 
     const hiddenProfile = await request(app.getHttpServer())
       .get('/api/v1/profiles/member2')
-      .set('Cookie', demoCookie);
+      .set('Cookie', demoCookie).set('x-csrf-token', csrfToken(demoCookie));
     expect(hiddenProfile.status).toBe(404);
   });
 
@@ -170,7 +171,7 @@ describe('Phase 2 Social (e2e)', () => {
 
     const exportRequest = await request(app.getHttpServer())
       .post('/api/v1/account/export')
-      .set('Cookie', demoCookie)
+      .set('Cookie', demoCookie).set('x-csrf-token', csrfToken(demoCookie))
       .send({ password: 'Demo1234!', idempotencyKey: `phase2-${Date.now()}` });
     expect([200, 201]).toContain(exportRequest.status);
     const exportId = exportRequest.body.id;
@@ -190,13 +191,13 @@ describe('Phase 2 Social (e2e)', () => {
 
     const download = await request(app.getHttpServer())
       .get(`/api/v1/account/export/${exportId}/download`)
-      .set('Cookie', demoCookie);
+      .set('Cookie', demoCookie).set('x-csrf-token', csrfToken(demoCookie));
     expect(download.status).toBe(200);
     expect(download.text).toContain('demo@notonlyhere.local');
 
     const denied = await request(app.getHttpServer())
       .get(`/api/v1/account/export/${exportId}/download`)
-      .set('Cookie', member2Cookie);
+      .set('Cookie', member2Cookie).set('x-csrf-token', csrfToken(member2Cookie));
     expect(denied.status).toBe(404);
   });
 
@@ -220,11 +221,27 @@ describe('Phase 2 Social (e2e)', () => {
         displayName: 'Disposable User',
       },
     });
+    const passwordHash = (
+      await prisma.credential.findUnique({
+        where: { userId: '00000000-0000-4000-8000-000000000001' },
+      })
+    )?.passwordHash;
+    if (passwordHash) {
+      await prisma.credential.upsert({
+        where: { userId: '00000000-0000-4000-8000-000000000099' },
+        update: { passwordHash, failedAttempts: 0, lockedUntil: null },
+        create: {
+          userId: '00000000-0000-4000-8000-000000000099',
+          passwordHash,
+          passwordChangedAt: new Date(),
+        },
+      });
+    }
 
     const cookie = await login(app, 'disposable@notonlyhere.local', 'Demo1234!');
     const deletion = await request(app.getHttpServer())
       .delete('/api/v1/account')
-      .set('Cookie', cookie)
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie))
       .send({ password: 'Demo1234!' });
     expect([200, 201]).toContain(deletion.status);
     expect(deletion.body.status).toBe('DELETION_PENDING');

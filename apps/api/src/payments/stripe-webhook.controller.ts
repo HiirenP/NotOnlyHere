@@ -8,10 +8,11 @@ export class StripeWebhookController {
 
   @Post('webhook')
   async webhook(
-    @Req() req: Request & { body: unknown },
+    @Req() req: Request & { body: unknown; rawBody?: Buffer },
     @Headers('stripe-signature') signature?: string,
   ) {
-    const rawBody = typeof req.body === 'string' ? req.body : JSON.stringify(req.body);
+    const rawBody = req.rawBody?.toString('utf8')
+      ?? (typeof req.body === 'string' ? req.body : JSON.stringify(req.body));
     return this.webhooks.handleRawBody(rawBody, signature);
   }
 }

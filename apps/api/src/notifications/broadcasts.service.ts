@@ -96,6 +96,19 @@ export class BroadcastsService {
     return this.serializeSummary(completed);
   }
 
+  async list(adminId: string, options: { limit?: number } = {}) {
+    const allowed = await this.permissions.hasPermission(adminId, 'broadcast.read');
+    if (!allowed) {
+      throw new BadRequestException({ code: 'FORBIDDEN', message: 'broadcast.read permission required.' });
+    }
+    const take = Math.min(Math.max(options.limit ?? 50, 1), 100);
+    const rows = await this.prisma.adminBroadcast.findMany({
+      orderBy: { createdAt: 'desc' },
+      take,
+    });
+    return { items: rows.map((row) => this.serializeSummary(row)) };
+  }
+
   async get(broadcastId: string, adminId: string) {
     const allowed = await this.permissions.hasPermission(adminId, 'broadcast.read');
     if (!allowed) {

@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { csrfToken } from './csrf';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 
@@ -39,7 +40,7 @@ describe('Phase 7 Circle admin (e2e)', () => {
     const cookie = await login(app, 'demo@notonlyhere.local');
     const response = await request(app.getHttpServer())
       .post('/api/v1/circles')
-      .set('Cookie', cookie)
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie))
       .send({
         name: 'Phase 7 Test Circle',
         description: 'Created in tests',
@@ -79,7 +80,7 @@ describe('Phase 7 Circle admin (e2e)', () => {
     const adminCookie = await login(app, 'member2@notonlyhere.local');
     const approved = await request(app.getHttpServer())
       .post(`/api/v1/circles/${APPROVAL_CIRCLE}/membership-requests/${DEMO_ID}/approve`)
-      .set('Cookie', adminCookie);
+      .set('Cookie', adminCookie).set('x-csrf-token', csrfToken(adminCookie));
     expect([200, 201]).toContain(approved.status);
 
     const membership = await prisma.circleMember.findUnique({
@@ -92,19 +93,19 @@ describe('Phase 7 Circle admin (e2e)', () => {
     const cookie = await login(app, 'demo@notonlyhere.local');
     const post = await request(app.getHttpServer())
       .post('/api/v1/posts')
-      .set('Cookie', cookie)
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie))
       .send({ body: 'Circle-only update', visibility: 'MEMBERS', circleId: createdCircleId });
     expect([200, 201]).toContain(post.status);
 
     const feed = await request(app.getHttpServer())
       .get(`/api/v1/circles/${createdCircleId}/feed`)
-      .set('Cookie', cookie);
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie));
     expect(feed.status).toBe(200);
     expect(feed.body.items.some((item: { id: string }) => item.id === post.body.id)).toBe(true);
 
     const removed = await request(app.getHttpServer())
       .post(`/api/v1/circles/${createdCircleId}/posts/${post.body.id}/remove`)
-      .set('Cookie', cookie)
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie))
       .send({ reason: 'Off-topic for this circle' });
     expect([200, 201]).toContain(removed.status);
 
@@ -118,15 +119,15 @@ describe('Phase 7 Circle admin (e2e)', () => {
 
     await request(app.getHttpServer())
       .post(`/api/v1/circles/${createdCircleId}/membership`)
-      .set('Cookie', memberCookie);
+      .set('Cookie', memberCookie).set('x-csrf-token', csrfToken(memberCookie));
 
     await request(app.getHttpServer())
       .delete(`/api/v1/circles/${createdCircleId}/members/${MEMBER2_ID}`)
-      .set('Cookie', adminCookie);
+      .set('Cookie', adminCookie).set('x-csrf-token', csrfToken(adminCookie));
 
     const feed = await request(app.getHttpServer())
       .get(`/api/v1/circles/${createdCircleId}/feed`)
-      .set('Cookie', memberCookie);
+      .set('Cookie', memberCookie).set('x-csrf-token', csrfToken(memberCookie));
     expect(feed.status).toBe(400);
   });
 });

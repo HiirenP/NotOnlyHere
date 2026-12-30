@@ -50,6 +50,12 @@ export class AdminMigrationController {
     return this.imports.runImport(req.user.id, body);
   }
 
+  @Get('runs')
+  @AdminPermission('migration.read')
+  listRuns(@Query('limit') limit?: string) {
+    return this.reconciliation.listRuns(limit ? Number(limit) : undefined);
+  }
+
   @Get('runs/:id/reconciliation')
   @AdminPermission('migration.read')
   runReport(@Param('id') id: string) {

@@ -24,7 +24,7 @@ async function login(page) {
   await page.getByLabel(/^password$/i).fill(PASSWORD);
   await Promise.all([
     page.waitForURL(/\/app(\/|$)/, { timeout: 20000 }),
-    page.getByRole('button', { name: /log in/i }).click(),
+    page.getByRole('button', { name: /sign in|log in/i }).click(),
   ]);
 }
 
@@ -74,7 +74,7 @@ async function run() {
 
     await page.goto(`${BASE}/app/feed`, { waitUntil: 'networkidle' });
     const hasMomentsRail = (await page.getByText(/Share moment/i).count()) > 0;
-    const hasCreatePost = (await page.getByText(/Share your thoughts/i).count()) > 0;
+    const hasCreatePost = (await page.getByText(/Share your thoughts|one true sentence/i).count()) > 0;
     if (hasMomentsRail) pass('Feed has circle moments rail');
     else fail('Feed missing circle moments rail');
     if (hasCreatePost) pass('Feed has create post card');
@@ -90,7 +90,7 @@ async function run() {
     await page.getByLabel(/^password$/i).fill(PASSWORD);
     await Promise.all([
       page.waitForURL(/\/app/, { timeout: 20000 }),
-      page.getByRole('button', { name: /log in/i }).click(),
+      page.getByRole('button', { name: /sign in|log in/i }).click(),
     ]);
 
     const adminRoutes = [

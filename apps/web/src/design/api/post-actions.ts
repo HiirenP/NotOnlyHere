@@ -95,7 +95,7 @@ export async function clearEventRsvp(eventId: string) {
   return fetch(`/api/events/${encodeURIComponent(eventId)}/rsvp`, { method: 'DELETE' });
 }
 
-async function uploadImage(file: File, purpose: 'POST_IMAGE' | 'AVATAR' | 'PROFILE_COVER') {
+async function uploadImage(file: File, purpose: 'POST_IMAGE' | 'AVATAR' | 'PROFILE_COVER' | 'STORY_IMAGE') {
   const intentRes = await fetch('/api/media/uploads', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -140,4 +140,20 @@ export async function uploadAvatarImage(file: File) {
 
 export async function uploadCoverImage(file: File) {
   return uploadImage(file, 'PROFILE_COVER');
+}
+
+export async function uploadStoryImage(file: File) {
+  return uploadImage(file, 'STORY_IMAGE');
+}
+
+export async function createStory(mediaId: string, caption?: string | null) {
+  return fetch('/api/stories', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ mediaId, caption: caption ?? null }),
+  });
+}
+
+export async function markStoryViewed(storyId: string) {
+  return fetch(`/api/stories/${encodeURIComponent(storyId)}/view`, { method: 'POST' });
 }

@@ -19,6 +19,16 @@ export class AdminAnalyticsController {
     return this.analytics.getUsersOverview(req.user.id, { from, to });
   }
 
+  @Get('dashboard')
+  @AdminPermission('analytics.read')
+  dashboard(
+    @Req() req: Request & { user: { id: string } },
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+  ) {
+    return this.analytics.getDashboardOverview(req.user.id, { from, to });
+  }
+
   @Get('engagement')
   @AdminPermission('analytics.read')
   engagement(

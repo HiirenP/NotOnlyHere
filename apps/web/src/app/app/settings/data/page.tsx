@@ -1,7 +1,7 @@
-import { ingressRedirect } from '@/lib/navigation';
 import { requireAccount } from '@/lib/require-account';
+import { SettingsExportScreen } from '@/design/screens/member/SettingsScreens';
 
-export default async function DataSettingsRedirect() {
-  await requireAccount('/app/settings/data');
-  await ingressRedirect('/app/settings');
+export default async function SettingsDataPage() {
+  const account = await requireAccount('/app/settings/data');
+  return <SettingsExportScreen account={account} />;
 }

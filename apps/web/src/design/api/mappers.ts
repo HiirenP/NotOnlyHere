@@ -18,6 +18,14 @@ const circleCovers: Record<string, { cover: string; thumb: string }> = {
   'work-stress': { cover: images.coverWork, thumb: images.circleThumb1 },
 };
 
+/** Design-parity short blurbs for onboarding circle cards. */
+const circleIdentityLines: Record<string, string> = {
+  'anxiety-support': 'A calm place when your mind won’t quiet down',
+  'new-parents': 'For the village you wish you already had',
+  'grief-loss': 'A gentle space that doesn’t rush your process',
+  'work-stress': 'I’m joining Work Stress Circle tonight',
+};
+
 export function timeAgo(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime();
   const hours = Math.floor(diff / (1000 * 60 * 60));
@@ -128,6 +136,7 @@ export function circleSummaryToGroup(circle: CircleSummary): CircleGroup {
     access,
     joined: circle.viewer.membershipStatus === 'ACTIVE',
     description: circle.description,
+    identityLine: circleIdentityLines[circle.slug],
     privacy: circle.visibility === 'PUBLIC' ? 'Visible to members' : 'Private',
     admins: ['Circle Admin'],
   };

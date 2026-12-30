@@ -4,6 +4,7 @@ import cookieParser from 'cookie-parser';
 import { randomUUID } from 'crypto';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { csrfToken } from './csrf';
 import { AppModule } from '../src/app.module';
 import { EmailTokenService } from '../src/auth/email-token.service';
 import { MigrationImportService } from '../src/migration/migration-import.service';
@@ -83,7 +84,7 @@ describe('Phase 18 Migration (e2e)', () => {
 
     const first = await request(app.getHttpServer())
       .post('/api/v1/admin/migration/runs')
-      .set('Cookie', adminCookie)
+      .set('Cookie', adminCookie).set('x-csrf-token', csrfToken(adminCookie))
       .send({ sourceSystem: 'buddyboss-dev', dryRun: false, fixture });
     expect([200, 201]).toContain(first.status);
     expect(first.body.status).toBe('COMPLETED');
@@ -98,7 +99,7 @@ describe('Phase 18 Migration (e2e)', () => {
 
     const report = await request(app.getHttpServer())
       .get(`/api/v1/admin/migration/runs/${first.body.runId}/reconciliation`)
-      .set('Cookie', adminCookie);
+      .set('Cookie', adminCookie).set('x-csrf-token', csrfToken(adminCookie));
     expect(report.status).toBe(200);
     expect(report.body.status).toBe('COMPLETED');
   });
@@ -134,7 +135,7 @@ describe('Phase 18 Migration (e2e)', () => {
 
     await request(app.getHttpServer())
       .post('/api/v1/admin/migration/redirects')
-      .set('Cookie', adminCookie)
+      .set('Cookie', adminCookie).set('x-csrf-token', csrfToken(adminCookie))
       .send({ sourcePath: '/groups/legacy-support', targetPath: '/app/circles' });
 
     const resolved = await request(app.getHttpServer()).get(
@@ -145,7 +146,7 @@ describe('Phase 18 Migration (e2e)', () => {
 
     const denied = await request(app.getHttpServer())
       .get('/api/v1/admin/migration/reconciliation')
-      .set('Cookie', memberCookie);
+      .set('Cookie', memberCookie).set('x-csrf-token', csrfToken(memberCookie));
     expect(denied.status).toBe(403);
   });
 
@@ -153,7 +154,7 @@ describe('Phase 18 Migration (e2e)', () => {
     const adminCookie = await login(app, 'admin@notonlyhere.local');
     const readiness = await request(app.getHttpServer())
       .get('/api/v1/admin/migration/release-readiness')
-      .set('Cookie', adminCookie);
+      .set('Cookie', adminCookie).set('x-csrf-token', csrfToken(adminCookie));
     expect(readiness.status).toBe(200);
     expect(Array.isArray(readiness.body.checks)).toBe(true);
     expect(readiness.body.checks.some((check: { key: string }) => check.key === 'migration.completed')).toBe(

@@ -183,7 +183,9 @@ export function DataTable<T>({
               <tr>
                 <td colSpan={columns.length + (selectable ? 1 : 0) + (onRowAction ? 1 : 0)} className="py-16 text-center">
                   <p className="font-semibold text-[#14191e]">{emptyTitle}</p>
-                  <p className="text-xs text-[#676a79] mt-1">{emptyDescription}</p>
+                  {emptyTitle.startsWith('Loading') ? null : (
+                    <p className="text-xs text-[#676a79] mt-1">{emptyDescription}</p>
+                  )}
                 </td>
               </tr>
             ) : (

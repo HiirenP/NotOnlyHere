@@ -4,6 +4,7 @@ import cookieParser from 'cookie-parser';
 import { randomUUID } from 'crypto';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { csrfToken } from './csrf';
 import { AppModule } from '../src/app.module';
 import { AnalyticsService } from '../src/analytics/analytics.service';
 import { PrismaService } from '../src/prisma/prisma.service';
@@ -125,14 +126,14 @@ describe('Phase 17 Analytics (e2e)', () => {
 
     const funnel = await request(app.getHttpServer())
       .get('/api/v1/admin/analytics/funnel')
-      .set('Cookie', adminCookie);
+      .set('Cookie', adminCookie).set('x-csrf-token', csrfToken(adminCookie));
     expect(funnel.status).toBe(200);
     expect(funnel.body.steps).toHaveLength(4);
     expect(funnel.body.steps[3].count).toBe(1);
 
     const denied = await request(app.getHttpServer())
       .get('/api/v1/admin/analytics/funnel')
-      .set('Cookie', memberCookie);
+      .set('Cookie', memberCookie).set('x-csrf-token', csrfToken(memberCookie));
     expect(denied.status).toBe(403);
   });
 
@@ -143,20 +144,20 @@ describe('Phase 17 Analytics (e2e)', () => {
 
     const created = await request(app.getHttpServer())
       .post('/api/v1/admin/analytics/exports')
-      .set('Cookie', adminCookie)
+      .set('Cookie', adminCookie).set('x-csrf-token', csrfToken(adminCookie))
       .send({ reportType: 'overview', filters: {}, idempotencyKey });
     expect([200, 201]).toContain(created.status);
     expect(created.body.status).toBe('READY');
 
     const duplicate = await request(app.getHttpServer())
       .post('/api/v1/admin/analytics/exports')
-      .set('Cookie', adminCookie)
+      .set('Cookie', adminCookie).set('x-csrf-token', csrfToken(adminCookie))
       .send({ reportType: 'overview', filters: {}, idempotencyKey });
     expect(duplicate.body.id).toBe(created.body.id);
 
     const denied = await request(app.getHttpServer())
       .post('/api/v1/admin/analytics/exports')
-      .set('Cookie', memberCookie)
+      .set('Cookie', memberCookie).set('x-csrf-token', csrfToken(memberCookie))
       .send({ reportType: 'overview', filters: {}, idempotencyKey: randomUUID() });
     expect(denied.status).toBe(403);
   });

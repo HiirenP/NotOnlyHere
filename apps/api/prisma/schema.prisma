@@ -35,6 +35,7 @@ enum MediaPurpose {
   POST_IMAGE
   BLOG_IMAGE
   RESOURCE_MEDIA
+  STORY_IMAGE
 }
 
 enum MediaStatus {
@@ -326,6 +327,8 @@ model User {
   analyticsExports AnalyticsExport[]
   analyticsEvents AnalyticsEvent[]
   migrationRunsStarted MigrationRun[] @relation("MigrationRunStarter")
+  stories         Story[]
+  storyViews      StoryView[]
 
   @@index([status, createdAt])
   @@map("users")
@@ -439,10 +442,44 @@ model MediaAsset {
   circleAvatars  Circle[]  @relation("CircleAvatar")
   resources      Resource[]
   blogHeroPosts  BlogPost[]
+  stories        Story[]
 
   @@index([ownerUserId, createdAt])
   @@index([status, createdAt])
   @@map("media_assets")
+}
+
+model Story {
+  id           String    @id @default(uuid()) @db.Uuid
+  authorUserId String    @map("author_user_id") @db.Uuid
+  mediaId      String    @map("media_id") @db.Uuid
+  caption      String?
+  expiresAt    DateTime  @map("expires_at")
+  deletedAt    DateTime? @map("deleted_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  author User       @relation(fields: [authorUserId], references: [id], onDelete: Cascade)
+  media  MediaAsset @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  views  StoryView[]
+
+  @@index([authorUserId, expiresAt])
+  @@index([expiresAt])
+  @@index([createdAt])
+  @@map("stories")
+}
+
+model StoryView {
+  storyId      String   @map("story_id") @db.Uuid
+  viewerUserId String   @map("viewer_user_id") @db.Uuid
+  viewedAt     DateTime @default(now()) @map("viewed_at")
+
+  story  Story @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  viewer User  @relation(fields: [viewerUserId], references: [id], onDelete: Cascade)
+
+  @@id([storyId, viewerUserId])
+  @@index([viewerUserId, viewedAt])
+  @@map("story_views")
 }
 
 model Connection {

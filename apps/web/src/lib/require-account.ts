@@ -10,12 +10,31 @@ export async function getAccount(): Promise<AccountResponse | null> {
   return response.json();
 }
 
-export async function requireAccount(returnTo: string): Promise<AccountResponse> {
+export async function requireAccount(
+  returnTo: string,
+  options?: { skipOnboardingGate?: boolean },
+): Promise<AccountResponse> {
   const account = await getAccount();
   if (!account) {
     await ingressRedirect(`/login?returnTo=${encodeURIComponent(returnTo)}`);
     throw new Error('Redirecting to login');
   }
+
+  const isOnboardingRoute = returnTo === '/app/onboarding' || returnTo.startsWith('/app/onboarding');
+  const wantsApp = returnTo === '/app' || returnTo.startsWith('/app/');
+
+  // New members must complete (or skip) the welcome guide before using the app.
+  if (!options?.skipOnboardingGate && wantsApp && !isOnboardingRoute && !account.onboardingCompletedAt) {
+    await ingressRedirect('/app/onboarding');
+    throw new Error('Redirecting to onboarding');
+  }
+
+  // Already finished — don't keep them on the welcome wizard.
+  if (isOnboardingRoute && account.onboardingCompletedAt) {
+    await ingressRedirect('/app/feed');
+    throw new Error('Redirecting to feed');
+  }
+
   return account;
 }
 

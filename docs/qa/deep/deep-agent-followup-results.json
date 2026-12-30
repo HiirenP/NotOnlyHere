@@ -1,0 +1,185 @@
+{
+  "generatedAt": "2026-12-19T12:32:38.100Z",
+  "totals": {
+    "pass": 11,
+    "fail": 16,
+    "info": 2,
+    "blocked": 0
+  },
+  "results": [
+    {
+      "id": "AG-LOGIN",
+      "name": "seed logins including analyst",
+      "status": "PASS",
+      "detail": "analyst=201"
+    },
+    {
+      "id": "AG-ANON-CREATE",
+      "name": "create anonymous ONLY_ME post",
+      "status": "PASS",
+      "detail": "201 {\"id\":\"61770e87-222b-4796-95f6-c65ae5248ac3\",\"body\":\"DEEP-AG-1797683553269 anon onlyme\",\"visibility\":\"ONLY_ME\",\"status\":"
+    },
+    {
+      "id": "AG-ANON-GET",
+      "name": "author can GET own anonymous ONLY_ME post",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "id": "AG-ANON-CMT",
+      "name": "author can comment on own anonymous ONLY_ME post",
+      "status": "FAIL",
+      "detail": "404"
+    },
+    {
+      "id": "AG-ANON-REACT",
+      "name": "author can react to own anonymous ONLY_ME post",
+      "status": "FAIL",
+      "detail": "404"
+    },
+    {
+      "id": "AG-ANON-BM",
+      "name": "author can bookmark own anonymous ONLY_ME post",
+      "status": "FAIL",
+      "detail": "404"
+    },
+    {
+      "id": "AG-BLOCK",
+      "name": "member2 blocks demo",
+      "status": "PASS",
+      "detail": "201"
+    },
+    {
+      "id": "AG-BLOCK-FEED",
+      "name": "blocked viewer search hides anonymous post when mapping loaded",
+      "status": "PASS",
+      "detail": "visible=false"
+    },
+    {
+      "id": "AG-BLOCK-CMT",
+      "name": "blocked viewer cannot comment on anonymous MEMBERS post",
+      "status": "FAIL",
+      "detail": "201"
+    },
+    {
+      "id": "AG-BLOCK-REACT",
+      "name": "blocked viewer cannot react to anonymous MEMBERS post",
+      "status": "FAIL",
+      "detail": "200"
+    },
+    {
+      "id": "AG-REPORT-ORACLE",
+      "name": "cannot report ONLY_ME post the reporter cannot view",
+      "status": "FAIL",
+      "detail": "201"
+    },
+    {
+      "id": "AG-REPORT-MISSING",
+      "name": "missing report target 404",
+      "status": "PASS",
+      "detail": "404"
+    },
+    {
+      "id": "AG-CIRCLE",
+      "name": "create open circle",
+      "status": "PASS",
+      "detail": "201"
+    },
+    {
+      "id": "AG-PROFILE-CIRCLE",
+      "name": "non-member profile list omits circle posts they should not see",
+      "status": "FAIL",
+      "detail": "found=true status=200"
+    },
+    {
+      "id": "AG-MUTE",
+      "name": "circle admin mutes member2",
+      "status": "PASS",
+      "detail": "200 {\"ok\":true}"
+    },
+    {
+      "id": "AG-MUTE-POST",
+      "name": "muted member cannot create circle post",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "AG-MUTE-CMT",
+      "name": "muted member cannot comment on circle post",
+      "status": "FAIL",
+      "detail": "201"
+    },
+    {
+      "id": "AG-DM-BLOCK",
+      "name": "cannot send DM after block",
+      "status": "FAIL",
+      "detail": "201"
+    },
+    {
+      "id": "AG-RECONNECT",
+      "name": "reconnect demo-jordan after block test",
+      "status": "INFO",
+      "detail": "201 {\"id\":\"0aa735d5-e0d3-42e2-a112-f677fd8782d6\",\"status\":\"PENDING\",\"requester\":{\"id\":\"00000000-0000-4000-8000-000000000001\""
+    },
+    {
+      "id": "AG-SESS-ID",
+      "name": "session list does not echo access cookie ids",
+      "status": "FAIL",
+      "detail": "echo=true"
+    },
+    {
+      "id": "AG-LOGOUT-GET",
+      "name": "BFF logout is POST-only",
+      "status": "FAIL",
+      "detail": "303"
+    },
+    {
+      "id": "AG-REG-MISSING",
+      "name": "register missing email is 4xx not 500",
+      "status": "FAIL",
+      "detail": "500"
+    },
+    {
+      "id": "AG-REG-ENUM",
+      "name": "register does not reveal EMAIL_TAKEN",
+      "status": "FAIL",
+      "detail": "409 EMAIL_TAKEN"
+    },
+    {
+      "id": "AG-SEARCH-CURSOR",
+      "name": "invalid search cursor is 4xx not 500",
+      "status": "FAIL",
+      "detail": "500"
+    },
+    {
+      "id": "AG-PATCH-MAX",
+      "name": "post update enforces max body length",
+      "status": "FAIL",
+      "detail": "200"
+    },
+    {
+      "id": "AG-CMT-LABEL",
+      "name": "anonymous comment edit keeps generated display label",
+      "status": "FAIL",
+      "detail": "{\"isAnonymous\":true,\"displayLabel\":\"Anonymous\"}"
+    },
+    {
+      "id": "AG-EXPORT-CREATE",
+      "name": "admin creates analytics export",
+      "status": "PASS",
+      "detail": "201 {\"id\":\"27462d65-bef5-4720-9034-96554bffb3df\",\"reportType\":\"engagement\",\"status\":\"READY\",\"filters\":{\""
+    },
+    {
+      "id": "AG-EXPORT-ANALYST",
+      "name": "analyst can read another user export by id",
+      "status": "INFO",
+      "detail": "200"
+    },
+    {
+      "id": "AG-INVITE",
+      "name": "create circle invite",
+      "status": "PASS",
+      "detail": "201 {\"id\":\"3585bcc2-b149-471c-b0e9-1d8aab086852\",\"token\":\"22ed6a4fd6abe80d19c1507cf8a563d106cdd0dda03f4f"
+    }
+  ]
+}

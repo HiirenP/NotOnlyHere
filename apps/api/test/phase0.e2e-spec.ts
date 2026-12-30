@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { csrfToken } from './csrf';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 
@@ -43,7 +44,7 @@ describe('Phase 0 API (e2e)', () => {
 
     const account = await request(app.getHttpServer())
       .get('/api/v1/account')
-      .set('Cookie', cookie);
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie));
 
     expect(account.status).toBe(200);
     expect(account.body.email).toBe('demo@notonlyhere.local');

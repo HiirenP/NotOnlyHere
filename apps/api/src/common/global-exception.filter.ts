@@ -5,6 +5,7 @@ import {
   HttpException,
   HttpStatus,
 } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import type { Response } from 'express';
 import type { ApiErrorBody } from '@notonlyhere/contracts';
 import { REQUEST_ID_HEADER } from './request-id.middleware';
@@ -16,8 +17,14 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     const response = ctx.getResponse<Response>();
     const request = ctx.getRequest<Request & { headers: Record<string, string> }>();
 
-    const status =
+    let status =
       exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
+
+    if (exception instanceof Prisma.PrismaClientKnownRequestError) {
+      if (exception.code === 'P2023') status = HttpStatus.BAD_REQUEST;
+      if (exception.code === 'P2025') status = HttpStatus.NOT_FOUND;
+    }
+    if (exception instanceof SyntaxError) status = HttpStatus.BAD_REQUEST;
 
     const exceptionResponse =
       exception instanceof HttpException ? exception.getResponse() : undefined;
@@ -37,6 +44,12 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       if (payload.errors && typeof payload.errors === 'object') {
         body.errors = payload.errors as Record<string, string[]>;
       }
+    } else if (status === HttpStatus.BAD_REQUEST) {
+      body.code = 'INVALID_INPUT';
+      body.detail = 'The request could not be processed.';
+    } else if (status === HttpStatus.NOT_FOUND) {
+      body.code = 'NOT_FOUND';
+      body.detail = 'Resource not found.';
     } else if (exception instanceof Error && status === 500) {
       body.detail = 'An unexpected error occurred.';
     }

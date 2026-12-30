@@ -24,7 +24,7 @@ async function login(page) {
   await page.getByLabel(/^password$/i).fill(PASSWORD);
   await Promise.all([
     page.waitForURL(/\/app(\/|$)/, { timeout: 20000 }),
-    page.getByRole('button', { name: /log in/i }).click(),
+    page.getByRole('button', { name: /sign in|log in/i }).click(),
   ]);
 }
 
@@ -54,7 +54,7 @@ async function run() {
     const loginResponsePromise = page.waitForResponse((response) =>
       response.url().includes('/api/auth/login') && response.request().method() === 'POST',
     );
-    await page.getByRole('button', { name: /log in/i }).click();
+    await page.getByRole('button', { name: /sign in|log in/i }).click();
     const loginResponse = await loginResponsePromise;
     const location = loginResponse.headers()['location'] ?? '';
     if (location) {
@@ -75,7 +75,7 @@ async function run() {
     else pass('Feed page accessible when authenticated');
 
     const postBody = `Smoke test post ${Date.now()}`;
-    const composerLink = page.getByText(/Share your thoughts/i).first();
+    const composerLink = page.getByText(/Share your thoughts|one true sentence/i).first();
     if (await composerLink.count()) {
       await composerLink.click();
       await page.waitForURL(/\/app\/composer/, { timeout: 10000 });
@@ -130,7 +130,7 @@ async function run() {
     await page.getByLabel(/^password$/i).fill(PASSWORD);
     await Promise.all([
       page.waitForURL(/\/app\/feed/, { timeout: 20000 }),
-      page.getByRole('button', { name: /log in/i }).click(),
+      page.getByRole('button', { name: /sign in|log in/i }).click(),
     ]);
     pass('Username login honors returnTo=/app/feed');
 
@@ -142,7 +142,7 @@ async function run() {
     });
     const cloudPage = await cloudContext.newPage();
     await cloudPage.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
-    const formAction = await cloudPage.locator('form[action]').getAttribute('action');
+    const formAction = await cloudPage.locator('form[action*="/api/auth/login"]').getAttribute('action');
     if (formAction?.includes('/_ingress/api/auth/login')) {
       pass('Cloud host renders ingress-prefixed login form action');
     } else {

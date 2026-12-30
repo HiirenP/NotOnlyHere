@@ -7,6 +7,12 @@ export async function proxyToApi(
   const { cookieHeader, ...rest } = init;
   const headers = new Headers(rest.headers);
   if (cookieHeader) headers.set('cookie', cookieHeader);
+  const csrf = cookieHeader
+    ?.split(';')
+    .map((part) => part.trim())
+    .find((part) => part.startsWith('noh_csrf='))
+    ?.slice('noh_csrf='.length);
+  if (csrf && !headers.has('x-csrf-token')) headers.set('x-csrf-token', csrf);
   const isBinary =
     typeof Buffer !== 'undefined' &&
     (Buffer.isBuffer(rest.body) || rest.body instanceof Uint8Array);

@@ -16,6 +16,7 @@ export const pageDesignStatus: PageStatusEntry[] = [
   { id: 'register', title: 'Register', path: '/design/auth/register', surface: 'auth', status: 'complete', reference: 'Stackbros Auth' },
   { id: 'verify', title: 'Verify email', path: '/design/auth/verify-email', surface: 'auth', status: 'complete', reference: 'Stackbros Auth' },
   { id: 'forgot', title: 'Forgot password', path: '/design/auth/forgot-password', surface: 'auth', status: 'complete', reference: 'Stackbros Auth' },
+  { id: 'onboarding', title: 'Welcome onboarding', path: '/design/app/onboarding', surface: 'member', status: 'complete', reference: 'NotOnlyHere onboarding' },
   { id: 'feed', title: 'Feed', path: '/design/app/feed', surface: 'member', status: 'complete', reference: 'Stackbros Home/Feed' },
   { id: 'composer', title: 'Post composer', path: '/design/app/composer', surface: 'member', status: 'complete', reference: 'Stackbros Create Post' },
   { id: 'post', title: 'Post detail', path: '/design/app/post', surface: 'member', status: 'complete', reference: 'Stackbros Post Detail' },

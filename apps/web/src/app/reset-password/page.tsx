@@ -1,9 +1,12 @@
 'use client';
 
-import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
-import { Button, Input } from '@notonlyhere/ui';
+import { useSearchParams } from 'next/navigation';
+import { AppLink } from '@/components/AppLink';
+import { AuthPageShell } from '@/components/auth/AuthPageShell';
+
+const fieldClass =
+  'w-full text-sm px-4 py-3 bg-[#f5f6f8] border border-[#e8eaed] rounded-xl text-[#14191e] placeholder:text-[#a1a5b3] focus:outline-none focus:border-[#0f6fec] focus:ring-2 focus:ring-[#0f6fec]/10';
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();
@@ -29,34 +32,66 @@ function ResetPasswordForm() {
   }
 
   if (!token) {
-    return <p className="font-mono text-sm text-foreground-600">This reset link is invalid.</p>;
+    return <p className="text-sm text-[#676a79]">This reset link is invalid.</p>;
   }
 
-  return done ? (
-    <div>
-      <p className="font-mono text-sm text-foreground-600 mb-6">Your password was updated. Sign in with your new password.</p>
-      <Link href="/login" className="gradient-btn inline-block font-mono text-xs uppercase tracking-wider text-background-50 px-5 py-3">
-        Sign in
-      </Link>
-    </div>
-  ) : (
+  if (done) {
+    return (
+      <div>
+        <p className="text-sm text-[#676a79] mb-6 leading-relaxed">
+          Your password was updated. Sign in with your new password.
+        </p>
+        <AppLink
+          href="/login"
+          className="inline-flex w-full items-center justify-center py-3 px-4 rounded-xl text-sm font-bold bg-[#0f6fec] hover:bg-[#0d5ed4] text-white transition-colors"
+        >
+          Sign in
+        </AppLink>
+      </div>
+    );
+  }
+
+  return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <Input label="New password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
-      {error && <p className="font-mono text-xs text-red-600">{error}</p>}
-      <Button fullWidth type="submit">Update password</Button>
+      <div>
+        <label htmlFor="reset-password" className="block text-sm font-semibold text-[#14191e] mb-2">
+          New password
+        </label>
+        <input
+          id="reset-password"
+          type="password"
+          required
+          className={fieldClass}
+          placeholder="Min. 8 characters"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+      </div>
+      {error ? (
+        <p className="text-xs text-[#d6293e]" role="alert">
+          {error}
+        </p>
+      ) : null}
+      <button
+        type="submit"
+        className="w-full py-3 px-4 rounded-xl text-sm font-bold bg-[#0f6fec] hover:bg-[#0d5ed4] text-white transition-colors"
+      >
+        Update password
+      </button>
     </form>
   );
 }
 
 export default function ResetPasswordPage() {
   return (
-    <main className="min-h-screen flex items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md surface-card p-8 animate-fade-up">
-        <h1 className="font-display text-3xl uppercase mb-3">Choose a new password</h1>
-        <Suspense fallback={<div className="font-mono text-sm">Loading...</div>}>
+    <AuthPageShell>
+      <div className="w-full max-w-md bg-white border border-[#e8eaed] rounded-2xl shadow-[0_8px_30px_rgba(20,25,30,0.08)] p-8 sm:p-10">
+        <h1 className="text-2xl sm:text-[28px] font-bold text-[#14191e] tracking-tight mb-2">Choose a new password</h1>
+        <p className="text-sm text-[#676a79] mb-6">Pick something strong that only you know.</p>
+        <Suspense fallback={<div className="text-sm text-[#676a79]">Loading…</div>}>
           <ResetPasswordForm />
         </Suspense>
       </div>
-    </main>
+    </AuthPageShell>
   );
 }

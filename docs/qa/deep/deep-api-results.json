@@ -1,0 +1,1892 @@
+{
+  "generatedAt": "2026-12-19T12:27:01.144Z",
+  "tag": "DEEP-AUDIT-1797683209167",
+  "totals": {
+    "pass": 227,
+    "fail": 15,
+    "info": 1,
+    "blocked": 2
+  },
+  "results": [
+    {
+      "id": "H-001",
+      "name": "GET /health/live",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "id": "H-002",
+      "name": "GET /health/startup",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "id": "H-003",
+      "name": "GET /health/ready",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "id": "A-001",
+      "name": "demo login",
+      "status": "PASS",
+      "detail": "201"
+    },
+    {
+      "id": "A-002",
+      "name": "member2 login",
+      "status": "PASS",
+      "detail": "201"
+    },
+    {
+      "id": "A-003",
+      "name": "admin login",
+      "status": "PASS",
+      "detail": "201"
+    },
+    {
+      "id": "A-004",
+      "name": "disposable login",
+      "status": "BLOCKED",
+      "detail": "401"
+    },
+    {
+      "id": "A-005",
+      "name": "jordan login",
+      "status": "PASS",
+      "detail": "201 (design seed)"
+    },
+    {
+      "id": "A-006",
+      "name": "staff login",
+      "status": "PASS",
+      "detail": "201"
+    },
+    {
+      "id": "A-007",
+      "name": "access cookie Max-Age",
+      "status": "INFO",
+      "detail": "noh_access=*; Max-Age=900; Path=/; Expires=Sat, 19 Dec 2026 12:41:49 GMT; HttpOnly; SameSite=Lax"
+    },
+    {
+      "id": "A-008",
+      "name": "refresh cookie issued",
+      "status": "PASS",
+      "detail": "refresh cookie present"
+    },
+    {
+      "id": "A-009",
+      "name": "POST /auth/refresh exists",
+      "status": "FAIL",
+      "detail": "status=404 (refresh cookie unused if 404)"
+    },
+    {
+      "id": "A-010",
+      "name": "mutating request without CSRF rejected",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "A-011",
+      "name": "malformed session cookie",
+      "status": "FAIL",
+      "detail": "400"
+    },
+    {
+      "id": "A-012",
+      "name": "username-available public",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "id": "A-013",
+      "name": "GET /blogs public",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "id": "A-014",
+      "name": "GET /blogs/rss.xml public",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "id": "A-015",
+      "name": "GET /blogs/:slug public",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "id": "A-016",
+      "name": "GET /blogs/:slug/related public",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "id": "A-017",
+      "name": "unknown blog slug 404",
+      "status": "PASS",
+      "detail": "404"
+    },
+    {
+      "id": "A-018",
+      "name": "legacy resolve public",
+      "status": "PASS",
+      "detail": "404"
+    },
+    {
+      "id": "U-/api/v1/account",
+      "name": "unauth GET /api/v1/account",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/account/sessions",
+      "name": "unauth GET /api/v1/account/sessions",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/account/export",
+      "name": "unauth GET /api/v1/account/export",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/feed",
+      "name": "unauth GET /api/v1/feed",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/feed/search?q=hello",
+      "name": "unauth GET /api/v1/feed/search?q=hello",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/bookmarks",
+      "name": "unauth GET /api/v1/bookmarks",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/profiles/me",
+      "name": "unauth GET /api/v1/profiles/me",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/profiles/demo",
+      "name": "unauth GET /api/v1/profiles/demo",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/profiles/demo/posts",
+      "name": "unauth GET /api/v1/profiles/demo/posts",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/profiles/demo/activity",
+      "name": "unauth GET /api/v1/profiles/demo/activity",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/connections",
+      "name": "unauth GET /api/v1/connections",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/connections/welcome",
+      "name": "unauth GET /api/v1/connections/welcome",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/blocks",
+      "name": "unauth GET /api/v1/blocks",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/circles",
+      "name": "unauth GET /api/v1/circles",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/conversations",
+      "name": "unauth GET /api/v1/conversations",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/conversations/unread-count",
+      "name": "unauth GET /api/v1/conversations/unread-count",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/conversations/search?q=a",
+      "name": "unauth GET /api/v1/conversations/search?q=a",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/notifications",
+      "name": "unauth GET /api/v1/notifications",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/notifications/unread-count",
+      "name": "unauth GET /api/v1/notifications/unread-count",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/wellness/checkins",
+      "name": "unauth GET /api/v1/wellness/checkins",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/wellness/trends",
+      "name": "unauth GET /api/v1/wellness/trends",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/events",
+      "name": "unauth GET /api/v1/events",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/ai/consent",
+      "name": "unauth GET /api/v1/ai/consent",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/ai/preferences",
+      "name": "unauth GET /api/v1/ai/preferences",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/ai/conversations",
+      "name": "unauth GET /api/v1/ai/conversations",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/ai/quota",
+      "name": "unauth GET /api/v1/ai/quota",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/ai/conversation-starters",
+      "name": "unauth GET /api/v1/ai/conversation-starters",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/ai/circle-recommendations",
+      "name": "unauth GET /api/v1/ai/circle-recommendations",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/anonymous/quota",
+      "name": "unauth GET /api/v1/anonymous/quota",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/resources",
+      "name": "unauth GET /api/v1/resources",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/referrals/me",
+      "name": "unauth GET /api/v1/referrals/me",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/reports",
+      "name": "unauth GET /api/v1/reports",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/stories/rail",
+      "name": "unauth GET /api/v1/stories/rail",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/admin/users",
+      "name": "unauth GET /api/v1/admin/users",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/admin/audit-logs",
+      "name": "unauth GET /api/v1/admin/audit-logs",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/admin/roles",
+      "name": "unauth GET /api/v1/admin/roles",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/admin/circles",
+      "name": "unauth GET /api/v1/admin/circles",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/admin/safety/summary",
+      "name": "unauth GET /api/v1/admin/safety/summary",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/admin/ai/flags",
+      "name": "unauth GET /api/v1/admin/ai/flags",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/admin/reports",
+      "name": "unauth GET /api/v1/admin/reports",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/admin/donations",
+      "name": "unauth GET /api/v1/admin/donations",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/admin/blogs",
+      "name": "unauth GET /api/v1/admin/blogs",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/admin/analytics/dashboard",
+      "name": "unauth GET /api/v1/admin/analytics/dashboard",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/admin/analytics/users",
+      "name": "unauth GET /api/v1/admin/analytics/users",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/admin/analytics/engagement",
+      "name": "unauth GET /api/v1/admin/analytics/engagement",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/admin/analytics/funnel",
+      "name": "unauth GET /api/v1/admin/analytics/funnel",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/admin/broadcasts",
+      "name": "unauth GET /api/v1/admin/broadcasts",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/admin/migration/runs",
+      "name": "unauth GET /api/v1/admin/migration/runs",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/admin/migration/reconciliation",
+      "name": "unauth GET /api/v1/admin/migration/reconciliation",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/admin/migration/release-readiness",
+      "name": "unauth GET /api/v1/admin/migration/release-readiness",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-/api/v1/admin/migration/redirects",
+      "name": "unauth GET /api/v1/admin/migration/redirects",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "U-SUM",
+      "name": "all protected GETs reject anonymous",
+      "status": "PASS",
+      "detail": "fails=0"
+    },
+    {
+      "id": "M-/api/v1/account",
+      "name": "member GET /api/v1/account",
+      "status": "PASS",
+      "detail": "200 {\"id\":\"00000000-0000-4000-8000-000000000001\",\"email\":\"demo@notonlyhere.local\",\"status\":\"ACTIVE\",\"displayName\":\"Alex Morgan\",\"username\":\"demo\",\"roles\":[],\"foundi"
+    },
+    {
+      "id": "M-/api/v1/account/sessions",
+      "name": "member GET /api/v1/account/sessions",
+      "status": "PASS",
+      "detail": "200 [{\"id\":\"4e45fd62-c622-4db5-bc41-77a1c02bf152\",\"userAgentSummary\":\"node\",\"lastUsedAt\":\"2026-12-19T12:26:49.302Z\",\"isCurrent\":true},{\"id\":\"57e18c1b-ebc4-47cb-bc6e"
+    },
+    {
+      "id": "M-/api/v1/account/export",
+      "name": "member GET /api/v1/account/export",
+      "status": "PASS",
+      "detail": "200 {\"id\":\"bdad16c0-55b3-40e8-9293-5fc9cd3e2391\",\"status\":\"READY\",\"requestedAt\":\"2026-12-19T05:33:24.624Z\",\"completedAt\":\"2026-12-19T06:18:00.134Z\",\"expiresAt\":\"202"
+    },
+    {
+      "id": "M-/api/v1/feed",
+      "name": "member GET /api/v1/feed",
+      "status": "PASS",
+      "detail": "200 {\"mode\":\"CHRONOLOGICAL\",\"items\":[{\"id\":\"4e99e298-4309-42ab-83c6-5de9e85cdd7e\",\"body\":\"Smoke test post 1797661170120\",\"visibility\":\"MEMBERS\",\"status\":\"ACTIVE\",\"v"
+    },
+    {
+      "id": "M-/api/v1/feed/search?q=hello",
+      "name": "member GET /api/v1/feed/search?q=hello",
+      "status": "PASS",
+      "detail": "200 {\"query\":\"hello\",\"items\":[],\"nextCursor\":null}"
+    },
+    {
+      "id": "M-/api/v1/bookmarks",
+      "name": "member GET /api/v1/bookmarks",
+      "status": "PASS",
+      "detail": "200 {\"items\":[],\"nextCursor\":null}"
+    },
+    {
+      "id": "M-/api/v1/profiles/me",
+      "name": "member GET /api/v1/profiles/me",
+      "status": "PASS",
+      "detail": "200 {\"userId\":\"00000000-0000-4000-8000-000000000001\",\"username\":\"demo\",\"displayName\":\"Alex Morgan\",\"bio\":\"Finding calm in community. Here for peer support and hones"
+    },
+    {
+      "id": "M-/api/v1/profiles/demo",
+      "name": "member GET /api/v1/profiles/demo",
+      "status": "PASS",
+      "detail": "200 {\"userId\":\"00000000-0000-4000-8000-000000000001\",\"username\":\"demo\",\"displayName\":\"Alex Morgan\",\"bio\":\"Finding calm in community. Here for peer support and hones"
+    },
+    {
+      "id": "M-/api/v1/profiles/demo/posts",
+      "name": "member GET /api/v1/profiles/demo/posts",
+      "status": "PASS",
+      "detail": "200 {\"items\":[{\"id\":\"4e99e298-4309-42ab-83c6-5de9e85cdd7e\",\"body\":\"Smoke test post 1797661170120\",\"visibility\":\"MEMBERS\",\"status\":\"ACTIVE\",\"version\":1,\"isEdited\":fa"
+    },
+    {
+      "id": "M-/api/v1/profiles/demo/activity",
+      "name": "member GET /api/v1/profiles/demo/activity",
+      "status": "PASS",
+      "detail": "200 [{\"id\":\"92a6813b-484c-405f-ae1c-81d829376777\",\"type\":\"POST_CREATED\",\"summary\":\"Published a post\",\"occurredAt\":\"2026-12-19T06:19:32.280Z\"},{\"id\":\"088d564d-af3c-4"
+    },
+    {
+      "id": "M-/api/v1/connections",
+      "name": "member GET /api/v1/connections",
+      "status": "PASS",
+      "detail": "200 [{\"id\":\"d32944e1-52cc-4d3b-95b6-c02fcf011a74\",\"status\":\"ACCEPTED\",\"requester\":{\"id\":\"00000000-0000-4000-8000-000000000001\",\"username\":\"demo\",\"displayName\":\"Alex"
+    },
+    {
+      "id": "M-/api/v1/connections/welcome",
+      "name": "member GET /api/v1/connections/welcome",
+      "status": "PASS",
+      "detail": "200 [{\"userId\":\"00000000-0000-4000-8000-000000000003\",\"username\":\"member2\",\"displayName\":\"Member Two\",\"avatar\":null,\"sharedCircle\":\"Mindful Requests\",\"foundingMembe"
+    },
+    {
+      "id": "M-/api/v1/blocks",
+      "name": "member GET /api/v1/blocks",
+      "status": "PASS",
+      "detail": "200 []"
+    },
+    {
+      "id": "M-/api/v1/circles",
+      "name": "member GET /api/v1/circles",
+      "status": "PASS",
+      "detail": "200 {\"query\":\"\",\"items\":[{\"id\":\"393ba9c9-6193-4be1-9676-49bc030f5e2f\",\"slug\":\"phase-7-test-circle-cd404a\",\"name\":\"Phase 7 Test Circle\",\"description\":\"Created in tes"
+    },
+    {
+      "id": "M-/api/v1/conversations",
+      "name": "member GET /api/v1/conversations",
+      "status": "PASS",
+      "detail": "200 [{\"id\":\"2e82a634-f8c4-4fd7-a2a4-99dddef7a4d6\",\"unreadCount\":0,\"otherUser\":{\"id\":\"00000000-0000-4000-8000-000000000003\",\"username\":\"member2\",\"displayName\":\"Membe"
+    },
+    {
+      "id": "M-/api/v1/conversations/unread-count",
+      "name": "member GET /api/v1/conversations/unread-count",
+      "status": "PASS",
+      "detail": "200 {\"unreadCount\":0}"
+    },
+    {
+      "id": "M-/api/v1/conversations/search?q=a",
+      "name": "member GET /api/v1/conversations/search?q=a",
+      "status": "PASS",
+      "detail": "200 {\"items\":[]}"
+    },
+    {
+      "id": "M-/api/v1/notifications",
+      "name": "member GET /api/v1/notifications",
+      "status": "PASS",
+      "detail": "200 {\"unreadCount\":3,\"items\":[{\"id\":\"34c68dd3-c966-419e-9cb1-d91d38f21841\",\"eventType\":\"broadcast.sent\",\"titleKey\":\"notification.broadcast.title\",\"bodyKey\":\"notific"
+    },
+    {
+      "id": "M-/api/v1/notifications/unread-count",
+      "name": "member GET /api/v1/notifications/unread-count",
+      "status": "PASS",
+      "detail": "200 {\"unreadCount\":3}"
+    },
+    {
+      "id": "M-/api/v1/wellness/checkins",
+      "name": "member GET /api/v1/wellness/checkins",
+      "status": "PASS",
+      "detail": "200 {\"items\":[{\"id\":\"00000000-0000-8000-8000-000000000106\",\"mood\":4,\"note\":null,\"checkedInAt\":\"2026-12-19T06:18:40.721Z\",\"localDate\":\"2026-12-19\",\"timeZone\":\"UTC\",\""
+    },
+    {
+      "id": "M-/api/v1/wellness/trends",
+      "name": "member GET /api/v1/wellness/trends",
+      "status": "PASS",
+      "detail": "200 {\"window\":\"7d\",\"timeZone\":\"UTC\",\"points\":[{\"date\":\"2026-12-13\",\"mood\":2},{\"date\":\"2026-12-14\",\"mood\":3},{\"date\":\"2026-12-15\",\"mood\":4},{\"date\":\"2026-12-16\",\"moo"
+    },
+    {
+      "id": "M-/api/v1/events",
+      "name": "member GET /api/v1/events",
+      "status": "PASS",
+      "detail": "200 {\"view\":\"list\",\"from\":\"2026-12-19T12:26:50.133Z\",\"to\":\"2027-01-19T12:26:50.133Z\",\"items\":[{\"id\":\"b543355f-49be-423b-a67b-1d9b11089076\",\"slug\":\"soon-event-82bbfa"
+    },
+    {
+      "id": "M-/api/v1/ai/consent",
+      "name": "member GET /api/v1/ai/consent",
+      "status": "PASS",
+      "detail": "200 {\"documentVersion\":\"2026-07-30\",\"consents\":{\"AI_USE\":true,\"PERSONALIZATION\":false,\"CIRCLE_RECOMMENDATIONS\":true}}"
+    },
+    {
+      "id": "M-/api/v1/ai/preferences",
+      "name": "member GET /api/v1/ai/preferences",
+      "status": "FAIL",
+      "detail": "403 {\"type\":\"about:blank\",\"title\":\"FORBIDDEN\",\"status\":403,\"code\":\"CONSENT_REQUIRED\",\"requestId\":\"302eeb32-ec4d-4cf8-a37c-70b16b3719a1\",\"detail\":\"PERSONALIZATION co"
+    },
+    {
+      "id": "M-/api/v1/ai/conversations",
+      "name": "member GET /api/v1/ai/conversations",
+      "status": "PASS",
+      "detail": "200 {\"items\":[{\"id\":\"c39d8283-69b3-48ef-bfb9-389f0050a34e\",\"lastMessageAt\":\"2026-12-19T06:18:13.974Z\",\"createdAt\":\"2026-12-19T06:18:13.941Z\"}]}"
+    },
+    {
+      "id": "M-/api/v1/ai/quota",
+      "name": "member GET /api/v1/ai/quota",
+      "status": "PASS",
+      "detail": "200 {\"limit\":50,\"used\":0,\"remaining\":50,\"resetsAt\":\"2026-12-20T00:00:00.000Z\"}"
+    },
+    {
+      "id": "M-/api/v1/ai/conversation-starters",
+      "name": "member GET /api/v1/ai/conversation-starters",
+      "status": "PASS",
+      "detail": "200 {\"items\":[\"How are you feeling today?\",\"What would help you feel more supported right now?\",\"Is there something on your mind you want to talk through?\"]}"
+    },
+    {
+      "id": "M-/api/v1/ai/circle-recommendations",
+      "name": "member GET /api/v1/ai/circle-recommendations",
+      "status": "PASS",
+      "detail": "200 {\"items\":[]}"
+    },
+    {
+      "id": "M-/api/v1/anonymous/quota",
+      "name": "member GET /api/v1/anonymous/quota",
+      "status": "PASS",
+      "detail": "200 {\"limit\":10,\"used\":3,\"remaining\":7,\"resetsAt\":\"2026-12-20T00:00:00.000Z\"}"
+    },
+    {
+      "id": "M-/api/v1/resources",
+      "name": "member GET /api/v1/resources",
+      "status": "PASS",
+      "detail": "200 {\"query\":\"\",\"items\":[{\"id\":\"c3464263-9861-462b-bf06-d822ef112a53\",\"slug\":\"new-member-article-8a7a28\",\"kind\":\"ARTICLE\",\"access\":\"MEMBER\",\"title\":\"New Member Arti"
+    },
+    {
+      "id": "M-/api/v1/referrals/me",
+      "name": "member GET /api/v1/referrals/me",
+      "status": "PASS",
+      "detail": "200 {\"inviteCode\":\"demo\",\"inviteLink\":\"http://localhost:3000/register?ref=demo\",\"sent\":0,\"opened\":0,\"joined\":0,\"recent\":[]}"
+    },
+    {
+      "id": "M-/api/v1/reports",
+      "name": "member GET /api/v1/reports",
+      "status": "PASS",
+      "detail": "200 [{\"id\":\"00000000-0000-d000-8000-000000000003\",\"targetType\":\"user\",\"targetId\":\"00000000-0000-4000-8000-000000000003\",\"reason\":\"Harassment\",\"details\":\"Reviewed sa"
+    },
+    {
+      "id": "M-/api/v1/stories/rail",
+      "name": "member GET /api/v1/stories/rail",
+      "status": "PASS",
+      "detail": "200 {\"items\":[{\"userId\":\"00000000-0000-4000-8000-000000000010\",\"username\":\"jordanl\",\"displayName\":\"Jordan Lee\",\"avatarUrl\":null,\"previewUrl\":\"http://localhost:3000/"
+    },
+    {
+      "id": "M-SUM",
+      "name": "member GETs succeed",
+      "status": "FAIL",
+      "detail": "fails=1"
+    },
+    {
+      "id": "M-SEARCH-NOQ",
+      "name": "GET /feed/search without q",
+      "status": "FAIL",
+      "detail": "500 {\"type\":\"about:blank\",\"title\":\"INTERNAL_SERVER_ERROR\",\"status\":500,\"code\":\"INTERNAL_ERROR\",\"requestId\":\"0e7a2c82-c83b-44"
+    },
+    {
+      "id": "RBAC-M-/api/v1/admin/users",
+      "name": "member denied /api/v1/admin/users",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "RBAC-M-/api/v1/admin/audit-logs",
+      "name": "member denied /api/v1/admin/audit-logs",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "RBAC-M-/api/v1/admin/roles",
+      "name": "member denied /api/v1/admin/roles",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "RBAC-M-/api/v1/admin/circles",
+      "name": "member denied /api/v1/admin/circles",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "RBAC-M-/api/v1/admin/safety/summary",
+      "name": "member denied /api/v1/admin/safety/summary",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "RBAC-M-/api/v1/admin/ai/flags",
+      "name": "member denied /api/v1/admin/ai/flags",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "RBAC-M-/api/v1/admin/reports",
+      "name": "member denied /api/v1/admin/reports",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "RBAC-M-/api/v1/admin/donations",
+      "name": "member denied /api/v1/admin/donations",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "RBAC-M-/api/v1/admin/blogs",
+      "name": "member denied /api/v1/admin/blogs",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "RBAC-M-/api/v1/admin/analytics/dashboard",
+      "name": "member denied /api/v1/admin/analytics/dashboard",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "RBAC-M-/api/v1/admin/analytics/users",
+      "name": "member denied /api/v1/admin/analytics/users",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "RBAC-M-/api/v1/admin/analytics/engagement",
+      "name": "member denied /api/v1/admin/analytics/engagement",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "RBAC-M-/api/v1/admin/analytics/funnel",
+      "name": "member denied /api/v1/admin/analytics/funnel",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "RBAC-M-/api/v1/admin/broadcasts",
+      "name": "member denied /api/v1/admin/broadcasts",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "RBAC-M-/api/v1/admin/migration/runs",
+      "name": "member denied /api/v1/admin/migration/runs",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "RBAC-M-/api/v1/admin/migration/reconciliation",
+      "name": "member denied /api/v1/admin/migration/reconciliation",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "RBAC-M-/api/v1/admin/migration/release-readiness",
+      "name": "member denied /api/v1/admin/migration/release-readiness",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "RBAC-M-/api/v1/admin/migration/redirects",
+      "name": "member denied /api/v1/admin/migration/redirects",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "RBAC-M-SUM",
+      "name": "member cannot read admin GETs",
+      "status": "PASS",
+      "detail": "fails=0"
+    },
+    {
+      "id": "AD-/api/v1/admin/users",
+      "name": "admin GET /api/v1/admin/users",
+      "status": "PASS",
+      "detail": "200 {\"items\":[{\"id\":\"6a80c525-bb5b-4c2b-8869-f94cbde1f656\",\"email\":\"phase1-1797661111421@example.com\",\"username\":\"user179766"
+    },
+    {
+      "id": "AD-/api/v1/admin/audit-logs",
+      "name": "admin GET /api/v1/admin/audit-logs",
+      "status": "PASS",
+      "detail": "200 {\"items\":[{\"id\":\"3e601dd9-0bd2-4329-b201-b71982c982da\",\"occurredAt\":\"2026-12-19T06:18:25.033Z\",\"actor\":\"Admin User\",\"act"
+    },
+    {
+      "id": "AD-/api/v1/admin/roles",
+      "name": "admin GET /api/v1/admin/roles",
+      "status": "PASS",
+      "detail": "200 {\"roles\":[{\"name\":\"Member\",\"description\":\"Participate in Circles, post, respond, invite, report, and block.\",\"color\":\"bg"
+    },
+    {
+      "id": "AD-/api/v1/admin/circles",
+      "name": "admin GET /api/v1/admin/circles",
+      "status": "PASS",
+      "detail": "200 {\"items\":[{\"id\":\"393ba9c9-6193-4be1-9676-49bc030f5e2f\",\"slug\":\"phase-7-test-circle-cd404a\",\"name\":\"Phase 7 Test Circle\","
+    },
+    {
+      "id": "AD-/api/v1/admin/safety/summary",
+      "name": "admin GET /api/v1/admin/safety/summary",
+      "status": "PASS",
+      "detail": "200 {\"openFlags\":3,\"openReports\":2,\"totalOpen\":5}"
+    },
+    {
+      "id": "AD-/api/v1/admin/ai/flags",
+      "name": "admin GET /api/v1/admin/ai/flags",
+      "status": "PASS",
+      "detail": "200 {\"items\":[{\"id\":\"00000000-0000-a000-8000-000000000003\",\"category\":\"HARASSMENT\",\"confidence\":0.66,\"status\":\"DISMISSED\",\"m"
+    },
+    {
+      "id": "AD-/api/v1/admin/reports",
+      "name": "admin GET /api/v1/admin/reports",
+      "status": "PASS",
+      "detail": "200 {\"items\":[{\"id\":\"00000000-0000-d000-8000-000000000003\",\"targetType\":\"user\",\"targetId\":\"00000000-0000-4000-8000-000000000"
+    },
+    {
+      "id": "AD-/api/v1/admin/donations",
+      "name": "admin GET /api/v1/admin/donations",
+      "status": "PASS",
+      "detail": "200 {\"items\":[{\"id\":\"00000000-0000-9000-8000-000000000012\",\"publicId\":\"00000000-0000-9000-8000-000000000012\",\"donorName\":\"Al"
+    },
+    {
+      "id": "AD-/api/v1/admin/blogs",
+      "name": "admin GET /api/v1/admin/blogs",
+      "status": "PASS",
+      "detail": "200 {\"items\":[{\"id\":\"00000000-0000-e100-8000-000000000004\",\"slug\":\"archived-old-announcement\",\"title\":\"Archived Announcement"
+    },
+    {
+      "id": "AD-/api/v1/admin/analytics/dashboard",
+      "name": "admin GET /api/v1/admin/analytics/dashboard",
+      "status": "PASS",
+      "detail": "200 {\"range\":{\"from\":\"2026-11-19T12:26:50.569Z\",\"to\":\"2026-12-19T12:26:50.569Z\"},\"totals\":{\"engagement\":255354,\"profile_view"
+    },
+    {
+      "id": "AD-/api/v1/admin/analytics/users",
+      "name": "admin GET /api/v1/admin/analytics/users",
+      "status": "PASS",
+      "detail": "200 {\"range\":{\"from\":\"2026-11-19T12:26:50.602Z\",\"to\":\"2026-12-19T12:26:50.602Z\"},\"registrations\":1,\"latestDaily\":{\"metricDat"
+    },
+    {
+      "id": "AD-/api/v1/admin/analytics/engagement",
+      "name": "admin GET /api/v1/admin/analytics/engagement",
+      "status": "PASS",
+      "detail": "200 {\"range\":{\"from\":\"2026-11-19T12:26:50.620Z\",\"to\":\"2026-12-19T12:26:50.620Z\"},\"totals\":[{\"eventKey\":\"auth.register_comple"
+    },
+    {
+      "id": "AD-/api/v1/admin/analytics/funnel",
+      "name": "admin GET /api/v1/admin/analytics/funnel",
+      "status": "PASS",
+      "detail": "200 {\"name\":\"activation\",\"range\":{\"from\":\"2026-11-19T12:26:50.633Z\",\"to\":\"2026-12-19T12:26:50.633Z\"},\"steps\":[{\"key\":\"page.v"
+    },
+    {
+      "id": "AD-/api/v1/admin/broadcasts",
+      "name": "admin GET /api/v1/admin/broadcasts",
+      "status": "PASS",
+      "detail": "200 {\"items\":[{\"id\":\"00000000-0000-b100-8000-000000000001\",\"title\":\"Welcome to a kinder week\",\"body\":\"Seeded broadcast: than"
+    },
+    {
+      "id": "AD-/api/v1/admin/migration/runs",
+      "name": "admin GET /api/v1/admin/migration/runs",
+      "status": "PASS",
+      "detail": "200 {\"items\":[{\"id\":\"00000000-0000-f000-8000-000000000001\",\"sourceSystem\":\"legacy-wordpress\",\"dryRun\":false,\"status\":\"COMPLE"
+    },
+    {
+      "id": "AD-/api/v1/admin/migration/reconciliation",
+      "name": "admin GET /api/v1/admin/migration/reconciliation",
+      "status": "PASS",
+      "detail": "200 {\"latestRun\":{\"id\":\"00000000-0000-f000-8000-000000000001\",\"sourceSystem\":\"legacy-wordpress\",\"status\":\"COMPLETED\",\"dryRun"
+    },
+    {
+      "id": "AD-/api/v1/admin/migration/release-readiness",
+      "name": "admin GET /api/v1/admin/migration/release-readiness",
+      "status": "PASS",
+      "detail": "200 {\"ready\":true,\"checks\":[{\"key\":\"migration.completed\",\"ok\":true,\"detail\":\"Latest run COMPLETED\"},{\"key\":\"migration.no_fai"
+    },
+    {
+      "id": "AD-/api/v1/admin/migration/redirects",
+      "name": "admin GET /api/v1/admin/migration/redirects",
+      "status": "PASS",
+      "detail": "200 {\"items\":[{\"id\":\"fc86d6b6-0225-4379-ae2f-9f7b94e345f4\",\"sourcePath\":\"/old-home\",\"targetPath\":\"/app/feed\",\"statusCode\":30"
+    },
+    {
+      "id": "AD-SUM",
+      "name": "admin GETs succeed",
+      "status": "PASS",
+      "detail": "fails=0"
+    },
+    {
+      "id": "RBAC-S-001",
+      "name": "staff denied admin users",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "RBAC-S-002",
+      "name": "staff denied analytics",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "RBAC-S-003",
+      "name": "staff denied donations",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "RBAC-S-004",
+      "name": "staff can read broadcasts",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "id": "PII-001",
+      "name": "account returns own email",
+      "status": "PASS",
+      "detail": "demo@notonlyhere.local"
+    },
+    {
+      "id": "PRIV-ANON-001",
+      "name": "anonymous feed authors hide identity",
+      "status": "PASS",
+      "detail": "anonPosts=1"
+    },
+    {
+      "id": "POST-001",
+      "name": "create members post",
+      "status": "PASS",
+      "detail": "201"
+    },
+    {
+      "id": "POST-002",
+      "name": "post idempotencyKey prevents duplicate",
+      "status": "FAIL",
+      "detail": "id1=77eca572-d2a1-4ad3-8ee6-0f444283e528 id2=8b43f806-3641-41de-8f26-ceb6324d3817"
+    },
+    {
+      "id": "PRIV-POST-001",
+      "name": "ONLY_ME post hidden from other member",
+      "status": "PASS",
+      "detail": "404"
+    },
+    {
+      "id": "PRIV-POST-002",
+      "name": "CONNECTIONS post hidden from non-connection member2",
+      "status": "PASS",
+      "detail": "404 (fails if demo/member2 are connected)"
+    },
+    {
+      "id": "POST-003",
+      "name": "empty post rejected",
+      "status": "PASS",
+      "detail": "400"
+    },
+    {
+      "id": "POST-004",
+      "name": "invalid visibility rejected",
+      "status": "FAIL",
+      "detail": "201"
+    },
+    {
+      "id": "POST-005",
+      "name": "malformed post id",
+      "status": "PASS",
+      "detail": "400"
+    },
+    {
+      "id": "POST-006",
+      "name": "nonexistent post 404",
+      "status": "PASS",
+      "detail": "404"
+    },
+    {
+      "id": "POST-007",
+      "name": "other member cannot edit post",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "POST-008",
+      "name": "other member cannot delete post",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "CMT-001",
+      "name": "member2 comments on members post",
+      "status": "PASS",
+      "detail": "201"
+    },
+    {
+      "id": "CMT-002",
+      "name": "list comments",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "id": "CONC-001",
+      "name": "concurrent reactions same user",
+      "status": "PASS",
+      "detail": "200/200"
+    },
+    {
+      "id": "CONC-002",
+      "name": "reaction counts remain consistent after concurrent writes",
+      "status": "PASS",
+      "detail": "{\"counts\":{\"SUPPORT\":0,\"HUG\":1,\"INSIGHTFUL\":0},\"viewerReaction\":null}"
+    },
+    {
+      "id": "CONC-003",
+      "name": "duplicate bookmark requests",
+      "status": "FAIL",
+      "detail": "200,500"
+    },
+    {
+      "id": "ANON-001",
+      "name": "create anonymous post",
+      "status": "PASS",
+      "detail": "201 {\"id\":\"087f0660-d111-45e3-b886-fe45ac6d9067\",\"body\":\"DEEP-AUDIT-1797683209167 anonymous body\",\"visibility\":\"MEMBERS\",\"st"
+    },
+    {
+      "id": "ANON-002",
+      "name": "anonymous post API hides author identity from other member",
+      "status": "PASS",
+      "detail": "{\"status\":200,\"author\":{\"isAnonymous\":true,\"displayLabel\":\"KindStar239\"},\"leaks\":[]}"
+    },
+    {
+      "id": "ANON-003",
+      "name": "search result hides anonymous author",
+      "status": "PASS",
+      "detail": "{\"isAnonymous\":true,\"displayLabel\":\"KindStar239\"}"
+    },
+    {
+      "id": "CIR-001",
+      "name": "create hidden invite circle",
+      "status": "FAIL",
+      "detail": "500 {\"type\":\"about:blank\",\"title\":\"INTERNAL_SERVER_ERROR\",\"status\":500,\"code\":\"INTERNAL_ERROR\",\"requestId\":\"6a3fb363-9905-45bd-8cc7-70d360d89124\",\"detail\":\"An unexp"
+    },
+    {
+      "id": "CIR-016",
+      "name": "create private circle",
+      "status": "PASS",
+      "detail": "201"
+    },
+    {
+      "id": "MED-001",
+      "name": "upload post image",
+      "status": "PASS",
+      "detail": "{\"id\":\"399f14a5-3699-422b-8d88-5eb9bb2f0ee0\",\"put\":200,\"done\":201}"
+    },
+    {
+      "id": "MED-002",
+      "name": "attach image to ONLY_ME post",
+      "status": "PASS",
+      "detail": "201 {\"id\":\"f2bd8e15-6e60-497e-bf21-0c7a121d0499\",\"body\":\"DEEP-AUDIT-1797683209167 only-me with image\",\"visibility\":\"ONLY_ME\""
+    },
+    {
+      "id": "MED-003",
+      "name": "ONLY_ME post image not readable by other member",
+      "status": "FAIL",
+      "detail": "200 bytes=70"
+    },
+    {
+      "id": "MED-004",
+      "name": "media file requires auth",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "MED-005",
+      "name": "owner can read own media",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "id": "WELL-001",
+      "name": "upsert wellness checkin",
+      "status": "PASS",
+      "detail": "201 {\"id\":\"00000000-0000-8000-8000-000000000106\",\"mood\":4,\"note\":\"DEEP-AUDIT-1797683209167 secret note\",\"checkedInAt\":\"2026-"
+    },
+    {
+      "id": "WELL-002",
+      "name": "owner reads checkin note",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "id": "WELL-003",
+      "name": "other member cannot read checkin",
+      "status": "PASS",
+      "detail": "403 {\"type\":\"about:blank\",\"title\":\"FORBIDDEN\",\"status\":403,\"code\":\"FORBIDDEN\",\"reque"
+    },
+    {
+      "id": "WELL-004",
+      "name": "other member cannot patch checkin",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "WELL-005",
+      "name": "mood boundary rejected",
+      "status": "PASS",
+      "detail": "400"
+    },
+    {
+      "id": "MSG-001",
+      "name": "participant reads conversation",
+      "status": "BLOCKED",
+      "detail": "no conversation in demo inbox"
+    },
+    {
+      "id": "NTF-001",
+      "name": "other user cannot mark notification read",
+      "status": "PASS",
+      "detail": "200 {\"ok\":false}"
+    },
+    {
+      "id": "EVT-001",
+      "name": "member reads event",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "id": "EVT-002",
+      "name": "member cannot create event",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "EVT-003",
+      "name": "duplicate RSVP",
+      "status": "PASS",
+      "detail": "200/200"
+    },
+    {
+      "id": "RES-001",
+      "name": "member resource detail",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "id": "RES-002",
+      "name": "member resource progress",
+      "status": "PASS",
+      "detail": "200 {\"resourceId\":\"c3464263-9861-462b-bf06-d822ef112a53\",\"progressPercent\":10,\"completedAt\":null,\"lastPo"
+    },
+    {
+      "id": "RES-003",
+      "name": "progress boundary rejected",
+      "status": "PASS",
+      "detail": "400"
+    },
+    {
+      "id": "RES-004",
+      "name": "unpaid member cannot read PAID_ONCE body",
+      "status": "PASS",
+      "detail": "403 keys=type,title,status,code,requestId,detail"
+    },
+    {
+      "id": "RES-005",
+      "name": "unpaid progress rejected",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "RES-006",
+      "name": "admin creates draft resource",
+      "status": "PASS",
+      "detail": "201 {\"id\":\"ae6b00aa-55a9-4230-ac39-f52c14d52ba2\",\"slug\":\"deep-audit-1797683209167-draft-resource-db93af\",\"kind\":\"ARTICLE\",\"a"
+    },
+    {
+      "id": "RES-007",
+      "name": "admin resource listing includes drafts",
+      "status": "FAIL",
+      "detail": "draftVisible=false listCount=3"
+    },
+    {
+      "id": "RES-008",
+      "name": "member cannot read draft resource",
+      "status": "PASS",
+      "detail": "404"
+    },
+    {
+      "id": "RES-009",
+      "name": "admin publishes paid resource",
+      "status": "PASS",
+      "detail": "201"
+    },
+    {
+      "id": "RES-010",
+      "name": "PAID_ONCE progress requires entitlement even for admin reader path",
+      "status": "PASS",
+      "detail": "403 {\"type\":\"about:blank\",\"title\":\"FORBIDDEN\",\"status\":403,\"code\":\"NOT_ENTITLED\",\"re"
+    },
+    {
+      "id": "DON-001",
+      "name": "unknown donation status 404",
+      "status": "FAIL",
+      "detail": "400"
+    },
+    {
+      "id": "DON-002",
+      "name": "public donation status hides donor PII",
+      "status": "PASS",
+      "detail": "200 "
+    },
+    {
+      "id": "DON-003",
+      "name": "staff cannot refund",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "DON-004",
+      "name": "member cannot refund",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "DON-005",
+      "name": "donation checkout local/dev",
+      "status": "PASS",
+      "detail": "201 {\"publicId\":\"fb308a30-7bbd-4d28-bee1-b11b21c9ed37\",\"checkoutSessionId\":\"cs_dev_e7e90fa4-93b8-4051-8e46-538bbc29fd0f\",\"status\":\"PENDING\",\"che"
+    },
+    {
+      "id": "DON-006",
+      "name": "donation checkout idempotent",
+      "status": "PASS",
+      "detail": "201"
+    },
+    {
+      "id": "ANL-001",
+      "name": "analytics ingest validates payload",
+      "status": "PASS",
+      "detail": "400"
+    },
+    {
+      "id": "ANL-002",
+      "name": "analytics ingest accepted",
+      "status": "FAIL",
+      "detail": "400 {\"type\":\"about:blank\",\"title\":\"BAD_REQUEST\",\"status\":400,\"code\":\"INVALID_INPUT\",\"requestId\":\"fe62bae"
+    },
+    {
+      "id": "ANL-003",
+      "name": "analytics dedup",
+      "status": "PASS",
+      "detail": "400"
+    },
+    {
+      "id": "AI-001",
+      "name": "create Ava conversation",
+      "status": "PASS",
+      "detail": "201"
+    },
+    {
+      "id": "AI-002",
+      "name": "other member cannot read Ava conversation",
+      "status": "PASS",
+      "detail": "404"
+    },
+    {
+      "id": "RPT-001",
+      "name": "member files report",
+      "status": "PASS",
+      "detail": "201 {\"id\":\"1864eb81-ca80-4a3f-81a5-8851a5a5399b\",\"status\":\"OPEN\",\"createdAt\":\"2026-12-19T12:26:51.778Z\"}"
+    },
+    {
+      "id": "RPT-002",
+      "name": "member cannot list admin reports",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "STY-001",
+      "name": "stories rail",
+      "status": "PASS",
+      "detail": "rail"
+    },
+    {
+      "id": "STY-002",
+      "name": "connection can view jordan stories or empty",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "id": "STY-003",
+      "name": "non-connection stories blocked or empty per policy",
+      "status": "PASS",
+      "detail": "403 {\"type\":\"about:blank\",\"title\":\"FORBIDDEN\",\"status\":403,\"code\":\"FORBIDDEN\",\"requestId\":\"b0b23f4e-bdcf"
+    },
+    {
+      "id": "SOC-001",
+      "name": "view member2 profile",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "id": "SOC-002",
+      "name": "cannot connect to self",
+      "status": "PASS",
+      "detail": "400"
+    },
+    {
+      "id": "SOC-003",
+      "name": "unknown profile 404",
+      "status": "PASS",
+      "detail": "404"
+    },
+    {
+      "id": "SES-001",
+      "name": "list sessions",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "id": "SES-002",
+      "name": "revoke unknown session",
+      "status": "PASS",
+      "detail": "200 {\"ok\":false}"
+    },
+    {
+      "id": "ACC-001",
+      "name": "export requires password",
+      "status": "PASS",
+      "detail": "500"
+    },
+    {
+      "id": "ACC-002",
+      "name": "deletion requires password",
+      "status": "PASS",
+      "detail": "500"
+    },
+    {
+      "id": "ADM-001",
+      "name": "admin reads member user",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "id": "ADM-002",
+      "name": "admin user detail does not include password hash",
+      "status": "PASS",
+      "detail": "hash check"
+    },
+    {
+      "id": "BLG-001",
+      "name": "admin lists blogs",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "id": "BLG-002",
+      "name": "admin creates blog draft",
+      "status": "PASS",
+      "detail": "201 {\"id\":\"237526a7-943c-4dfe-983f-8fdc9b76a86d\",\"slug\":\"deep-audit-1797683209167-draft-blog-62c6d3\",\"ti"
+    },
+    {
+      "id": "BLG-003",
+      "name": "draft blog not public",
+      "status": "PASS",
+      "detail": "404"
+    },
+    {
+      "id": "BLG-004",
+      "name": "member cannot create blog",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "PAY-001",
+      "name": "unsigned stripe webhook local handling",
+      "status": "PASS",
+      "detail": "400 {\"type\":\"about:blank\",\"title\":\"BAD_REQUEST\",\"status\":400,\"code\":\"INVALID_PAYLOAD\",\"requestId\":\"d37fe"
+    },
+    {
+      "id": "OAUTH-001",
+      "name": "google oauth start",
+      "status": "PASS",
+      "detail": "302"
+    },
+    {
+      "id": "OBX-001",
+      "name": "internal outbox noop is 404",
+      "status": "PASS",
+      "detail": "404"
+    },
+    {
+      "id": "NEG-001",
+      "name": "wrong method on feed",
+      "status": "PASS",
+      "detail": "404"
+    },
+    {
+      "id": "NEG-002",
+      "name": "oversized post rejected",
+      "status": "PASS",
+      "detail": "400"
+    },
+    {
+      "id": "NEG-003",
+      "name": "malformed JSON rejected",
+      "status": "PASS",
+      "detail": "400"
+    },
+    {
+      "id": "NEG-004",
+      "name": "unknown session id rejected",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "BFF-001",
+      "name": "BFF login sets cookies",
+      "status": "PASS",
+      "detail": "303"
+    },
+    {
+      "id": "BFF-002",
+      "name": "BFF GET /api/feed",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "id": "BFF-003",
+      "name": "member BFF admin users denied",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "BFF-004",
+      "name": "BFF create post forwards CSRF",
+      "status": "PASS",
+      "detail": "201 {\"id\":\"02c63117-d046-4fb2-a13f-571efd518c08\",\"body\":\"DEEP-AUDIT-1797683209167 bff post\",\"visibility\""
+    },
+    {
+      "id": "BFF-005",
+      "name": "admin BFF resources list",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "id": "BFF-006",
+      "name": "admin BFF resources includes draft",
+      "status": "FAIL",
+      "detail": "found=false"
+    },
+    {
+      "id": "UI-001",
+      "name": "unauth /app/feed redirects",
+      "status": "PASS",
+      "detail": "307"
+    },
+    {
+      "id": "UI-002",
+      "name": "unauth /admin redirects",
+      "status": "PASS",
+      "detail": "307"
+    },
+    {
+      "id": "UI-003",
+      "name": "member /admin blocked",
+      "status": "PASS",
+      "detail": "307"
+    },
+    {
+      "id": "DEV-001",
+      "name": "dev-session does not return session id in body",
+      "status": "FAIL",
+      "detail": "status=201 hasSessionId=true"
+    },
+    {
+      "id": "A-013b",
+      "name": "logout",
+      "status": "PASS",
+      "detail": "201"
+    },
+    {
+      "id": "A-014b",
+      "name": "session revoked after logout",
+      "status": "PASS",
+      "detail": "401"
+    }
+  ],
+  "inventory": [
+    {
+      "endpoint": "GET /api/v1/account unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/account/sessions unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/account/export unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/feed unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/feed/search?q=hello unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/bookmarks unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/profiles/me unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/profiles/demo unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/profiles/demo/posts unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/profiles/demo/activity unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/connections unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/connections/welcome unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/blocks unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/circles unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/conversations unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/conversations/unread-count unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/conversations/search?q=a unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/notifications unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/notifications/unread-count unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/wellness/checkins unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/wellness/trends unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/events unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/ai/consent unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/ai/preferences unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/ai/conversations unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/ai/quota unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/ai/conversation-starters unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/ai/circle-recommendations unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/anonymous/quota unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/resources unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/referrals/me unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/reports unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/stories/rail unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/users unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/audit-logs unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/roles unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/circles unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/safety/summary unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/ai/flags unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/reports unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/donations unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/blogs unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/analytics/dashboard unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/analytics/users unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/analytics/engagement unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/analytics/funnel unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/broadcasts unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/migration/runs unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/migration/reconciliation unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/migration/release-readiness unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/migration/redirects unauth",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/account member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/account/sessions member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/account/export member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/feed member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/feed/search?q=hello member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/bookmarks member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/profiles/me member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/profiles/demo member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/profiles/demo/posts member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/profiles/demo/activity member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/connections member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/connections/welcome member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/blocks member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/circles member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/conversations member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/conversations/unread-count member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/conversations/search?q=a member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/notifications member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/notifications/unread-count member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/wellness/checkins member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/wellness/trends member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/events member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/ai/consent member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/ai/preferences member",
+      "status": "FAIL"
+    },
+    {
+      "endpoint": "GET /api/v1/ai/conversations member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/ai/quota member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/ai/conversation-starters member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/ai/circle-recommendations member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/anonymous/quota member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/resources member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/referrals/me member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/reports member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/stories/rail member",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/users admin",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/audit-logs admin",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/roles admin",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/circles admin",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/safety/summary admin",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/ai/flags admin",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/reports admin",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/donations admin",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/blogs admin",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/analytics/dashboard admin",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/analytics/users admin",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/analytics/engagement admin",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/analytics/funnel admin",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/broadcasts admin",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/migration/runs admin",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/migration/reconciliation admin",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/migration/release-readiness admin",
+      "status": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/admin/migration/redirects admin",
+      "status": "PASS"
+    }
+  ]
+}

@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { csrfToken } from './csrf';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 
@@ -20,7 +21,7 @@ async function login(app: INestApplication, email: string) {
 async function grantAiConsent(app: INestApplication, cookie: string[]) {
   await request(app.getHttpServer())
     .put('/api/v1/ai/consent')
-    .set('Cookie', cookie)
+    .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie))
     .send({ consentType: 'AI_USE', granted: true });
 }
 
@@ -49,7 +50,7 @@ describe('Phase 12 Ava (e2e)', () => {
     const cookie = await login(app, 'demo@notonlyhere.local');
     const created = await request(app.getHttpServer())
       .post('/api/v1/ai/conversations')
-      .set('Cookie', cookie);
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie));
     expect(created.status).toBe(403);
   });
 
@@ -61,19 +62,19 @@ describe('Phase 12 Ava (e2e)', () => {
 
     const conversation = await request(app.getHttpServer())
       .post('/api/v1/ai/conversations')
-      .set('Cookie', demoCookie);
+      .set('Cookie', demoCookie).set('x-csrf-token', csrfToken(demoCookie));
     expect([200, 201]).toContain(conversation.status);
 
     const sent = await request(app.getHttpServer())
       .post(`/api/v1/ai/conversations/${conversation.body.id}/messages`)
-      .set('Cookie', demoCookie)
+      .set('Cookie', demoCookie).set('x-csrf-token', csrfToken(demoCookie))
       .send({ content: 'I could use some support today.' });
     expect(sent.status).toBe(201);
     expect(sent.body.assistantMessage.content.length).toBeGreaterThan(0);
 
     const memberList = await request(app.getHttpServer())
       .get('/api/v1/ai/conversations')
-      .set('Cookie', memberCookie);
+      .set('Cookie', memberCookie).set('x-csrf-token', csrfToken(memberCookie));
     expect(memberList.body.items).toHaveLength(0);
 
     const usage = await prisma.aiUsageDaily.findUnique({
@@ -92,7 +93,7 @@ describe('Phase 12 Ava (e2e)', () => {
     await grantAiConsent(app, cookie);
     const conversation = await request(app.getHttpServer())
       .post('/api/v1/ai/conversations')
-      .set('Cookie', cookie);
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie));
     const usageDate = new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00.000Z');
     await prisma.aiUsageDaily.upsert({
       where: { userId_usageDate: { userId: DEMO_ID, usageDate } },
@@ -102,7 +103,7 @@ describe('Phase 12 Ava (e2e)', () => {
 
     const response = await request(app.getHttpServer())
       .post(`/api/v1/ai/conversations/${conversation.body.id}/messages`)
-      .set('Cookie', cookie)
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie))
       .send({ content: 'One more message' });
     expect(response.status).toBe(429);
   });
@@ -111,17 +112,17 @@ describe('Phase 12 Ava (e2e)', () => {
     const cookie = await login(app, 'demo@notonlyhere.local');
     const denied = await request(app.getHttpServer())
       .get('/api/v1/ai/circle-recommendations')
-      .set('Cookie', cookie);
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie));
     expect(denied.status).toBe(403);
 
     await request(app.getHttpServer())
       .put('/api/v1/ai/consent')
-      .set('Cookie', cookie)
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie))
       .send({ consentType: 'CIRCLE_RECOMMENDATIONS', granted: true });
 
     const allowed = await request(app.getHttpServer())
       .get('/api/v1/ai/circle-recommendations')
-      .set('Cookie', cookie);
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie));
     expect(allowed.status).toBe(200);
     expect(Array.isArray(allowed.body.items)).toBe(true);
   });
@@ -131,17 +132,17 @@ describe('Phase 12 Ava (e2e)', () => {
     await grantAiConsent(app, cookie);
     const list = await request(app.getHttpServer())
       .get('/api/v1/ai/conversations')
-      .set('Cookie', cookie);
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie));
     const conversationId = list.body.items[0].id;
 
     const deleted = await request(app.getHttpServer())
       .delete(`/api/v1/ai/conversations/${conversationId}`)
-      .set('Cookie', cookie);
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie));
     expect(deleted.status).toBe(200);
 
     const after = await request(app.getHttpServer())
       .get(`/api/v1/ai/conversations/${conversationId}`)
-      .set('Cookie', cookie);
+      .set('Cookie', cookie).set('x-csrf-token', csrfToken(cookie));
     expect(after.status).toBe(404);
   });
 });

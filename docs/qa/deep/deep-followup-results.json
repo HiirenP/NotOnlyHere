@@ -1,0 +1,264 @@
+{
+  "generatedAt": "2026-12-19T12:28:04.780Z",
+  "totals": {
+    "pass": 30,
+    "fail": 12,
+    "info": 0,
+    "blocked": 0
+  },
+  "paidResourceId": "fad9b3c6-fc2f-4a54-90e6-c24be229d7fe",
+  "results": [
+    {
+      "id": "FU-LOGIN",
+      "name": "relogin seed users",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "FU-CIR-ENUM",
+      "name": "invalid circle joinPolicy returns 4xx not 500",
+      "status": "FAIL",
+      "detail": "500"
+    },
+    {
+      "id": "FU-CIR-001",
+      "name": "create hidden private-join circle",
+      "status": "PASS",
+      "detail": "201 {\"id\":\"5fef616c-e7cd-4599-8393-41e5309e006e\",\"slug\":\"deep-fu-1797683282313-hidden-circle-ebd037\",\"name\":\"DEEP-FU-1797683282313 Hidden Circle"
+    },
+    {
+      "id": "FU-CIR-002",
+      "name": "non-member hidden circle detail 404",
+      "status": "PASS",
+      "detail": "404"
+    },
+    {
+      "id": "FU-CIR-003",
+      "name": "hidden omitted from unfiltered directory",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "FU-CIR-004",
+      "name": "hidden omitted from directory search",
+      "status": "FAIL",
+      "detail": "[{\"id\":\"5fef616c-e7cd-4599-8393-41e5309e006e\",\"name\":\"DEEP-FU-1797683282313 Hidden Circle\",\"visibility\":\"HIDDEN\"}]"
+    },
+    {
+      "id": "FU-CIR-005",
+      "name": "circle member can post",
+      "status": "PASS",
+      "detail": "201"
+    },
+    {
+      "id": "FU-CIR-006",
+      "name": "non-member cannot GET circle post by id",
+      "status": "FAIL",
+      "detail": "200 DEEP-FU-1797683282313 circle-secret-post"
+    },
+    {
+      "id": "FU-CIR-007",
+      "name": "non-member cannot list circle comments",
+      "status": "FAIL",
+      "detail": "200"
+    },
+    {
+      "id": "FU-CIR-008",
+      "name": "non-member cannot comment on circle post",
+      "status": "FAIL",
+      "detail": "201"
+    },
+    {
+      "id": "FU-CIR-009",
+      "name": "non-member cannot react to circle post",
+      "status": "FAIL",
+      "detail": "200"
+    },
+    {
+      "id": "FU-CIR-010",
+      "name": "non-member cannot bookmark circle post",
+      "status": "FAIL",
+      "detail": "200"
+    },
+    {
+      "id": "FU-CIR-011",
+      "name": "circle post hidden from global search",
+      "status": "FAIL",
+      "detail": "hits=1"
+    },
+    {
+      "id": "FU-MED-CIR",
+      "name": "non-member cannot read circle post image",
+      "status": "FAIL",
+      "detail": "200"
+    },
+    {
+      "id": "FU-CIR-012",
+      "name": "cannot join PRIVATE joinPolicy circle",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "FU-POST-PUBLIC",
+      "name": "PUBLIC visibility accepted by API",
+      "status": "PASS",
+      "detail": "201"
+    },
+    {
+      "id": "FU-POST-PUBLIC-UNAUTH",
+      "name": "PUBLIC post still requires auth",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "FU-DON-404",
+      "name": "unknown donation uuid status",
+      "status": "PASS",
+      "detail": "404"
+    },
+    {
+      "id": "FU-ANL",
+      "name": "valid page.view ingest",
+      "status": "PASS",
+      "detail": "201 {\"ok\":true,\"duplicate\":false}"
+    },
+    {
+      "id": "FU-ANL-ANON",
+      "name": "anonymous page.view ingest",
+      "status": "PASS",
+      "detail": "201 {\"ok\":true,\"duplicate\":false}"
+    },
+    {
+      "id": "FU-MSG-LIST",
+      "name": "conversations list shape",
+      "status": "PASS",
+      "detail": "count=4 array=true"
+    },
+    {
+      "id": "FU-MSG-OWN",
+      "name": "participant lists messages",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "id": "FU-MSG-IDOR",
+      "name": "non-participant cannot list messages",
+      "status": "FAIL",
+      "detail": "200"
+    },
+    {
+      "id": "FU-MSG-IDEMP",
+      "name": "clientMessageId idempotent",
+      "status": "FAIL",
+      "detail": "undefined/undefined"
+    },
+    {
+      "id": "FU-MSG-CREATE",
+      "name": "connected users can open conversation",
+      "status": "PASS",
+      "detail": "201"
+    },
+    {
+      "id": "FU-MSG-NOTCONN",
+      "name": "unconnected users cannot DM",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "FU-AI-PREF",
+      "name": "preferences require personalization consent",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "FU-LINK-SSRF",
+      "name": "link preview rejects localhost/http",
+      "status": "PASS",
+      "detail": "400"
+    },
+    {
+      "id": "FU-LINK-OK",
+      "name": "https preview accepted",
+      "status": "PASS",
+      "detail": "201 {\"sourceUrl\":\"https://example.com\",\"canonicalUrl\":\"https://example.com/\",\"title\""
+    },
+    {
+      "id": "FU-AUTH-ENUM",
+      "name": "forgot password does not enumerate accounts",
+      "status": "PASS",
+      "detail": "201/201"
+    },
+    {
+      "id": "FU-REG-WEAK",
+      "name": "weak password rejected",
+      "status": "PASS",
+      "detail": "400"
+    },
+    {
+      "id": "FU-BM-RACE",
+      "name": "concurrent bookmarks do not 500",
+      "status": "FAIL",
+      "detail": "200,500,200,500,500"
+    },
+    {
+      "id": "FU-DEL-POST",
+      "name": "deleted post not readable",
+      "status": "PASS",
+      "detail": "404"
+    },
+    {
+      "id": "FU-DEL-CMT",
+      "name": "cannot comment on deleted post",
+      "status": "PASS",
+      "detail": "404"
+    },
+    {
+      "id": "FU-SEARCH-ONLYME",
+      "name": "ONLY_ME post omitted from other member search",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "FU-ACT",
+      "name": "activity feed readable",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "FU-OAUTH-APPLE",
+      "name": "apple oauth start handled",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "id": "FU-ANL-EXPORT",
+      "name": "member cannot export analytics",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "FU-REVEAL-MEMBER",
+      "name": "member cannot reveal anonymous author",
+      "status": "PASS",
+      "detail": "403"
+    },
+    {
+      "id": "FU-REFUND-ADMIN",
+      "name": "admin refund unknown id handled",
+      "status": "PASS",
+      "detail": "400"
+    },
+    {
+      "id": "FU-PAID-CREATE",
+      "name": "create paid resource",
+      "status": "PASS",
+      "detail": "201"
+    },
+    {
+      "id": "FU-PAID-BUY",
+      "name": "purchase session local",
+      "status": "PASS",
+      "detail": "201 {\"purchaseId\":\"f7a610ae-d4a2-4130-92c0-b1c0a8f1148c\",\"checkoutSessionId\":\"cs_dev_cb8a4986-02f5-4762-8fe6-14de96ee7e60\",\""
+    }
+  ]
+}
